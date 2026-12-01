@@ -67,6 +67,15 @@ export function Footer({ onNavigate }: FooterProps) {
               </li>
               <li>
                 <a
+                  href="/theory"
+                  onClick={(e) => handleInternalClick(e, 'theory')}
+                  className="text-ink-secondary transition-colors hover:text-ink"
+                >
+                  Theory &amp; Scholarship
+                </a>
+              </li>
+              <li>
+                <a
                   href="/reliability-index"
                   onClick={(e) => handleInternalClick(e, 'reliability-index')}
                   className="text-ink-secondary transition-colors hover:text-ink"

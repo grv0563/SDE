@@ -8,6 +8,7 @@ import { GrandConvergencePage } from './components/pages/GrandConvergencePage';
 import { HomePage } from './components/pages/HomePage';
 import { ReliabilityIndexPage } from './components/pages/ReliabilityIndexPage';
 import { SdeWhatPage } from './components/pages/SdeWhatPage';
+import { TheoryPage } from './components/pages/TheoryPage';
 import { PAGE_LABELS } from './data/keywords';
 import type { PageId } from './types/discourse';
 
@@ -16,6 +17,7 @@ const VALID_PAGES: PageId[] = [
   'sde-what',
   'disruption-patterns',
   'grand-convergence',
+  'theory',
   'reliability-index',
   'about',
   'contact',
@@ -89,6 +91,9 @@ export function App() {
             onNavigate={navigate}
             onInspectConcept={inspectConceptOnSphere}
           />
+        )}
+        {activePage === 'theory' && (
+          <TheoryPage onInspectAtlasConcept={inspectConceptOnSphere} />
         )}
         {activePage === 'reliability-index' && (
           <ReliabilityIndexPage onInspectConcept={inspectConceptOnSphere} />

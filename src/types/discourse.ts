@@ -3,6 +3,7 @@ export type PageId =
   | 'sde-what'
   | 'disruption-patterns'
   | 'grand-convergence'
+  | 'theory'
   | 'reliability-index'
   | 'about'
   | 'contact';

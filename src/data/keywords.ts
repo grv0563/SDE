@@ -48,6 +48,7 @@ export const PAGE_LABELS: Record<PageId, string> = {
   'sde-what': 'SDE: What',
   'disruption-patterns': 'AI Disruption Patterns',
   'grand-convergence': 'Grand Convergence',
+  theory: 'Theory',
   'reliability-index': 'Agent Reliability Index',
   about: 'About',
   contact: 'Contact',

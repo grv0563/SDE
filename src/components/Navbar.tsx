@@ -11,6 +11,7 @@ const PRIMARY_NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: 'sde-what', label: 'SDE: What' },
   { id: 'disruption-patterns', label: 'AI Disruption Patterns' },
   { id: 'grand-convergence', label: 'Grand Convergence' },
+  { id: 'theory', label: 'Theory' },
   { id: 'reliability-index', label: 'AI Reliability Index' },
   { id: 'contact', label: 'Contact' },
 ];
