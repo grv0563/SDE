@@ -1,0 +1,123 @@
+import { ArrowRight } from 'lucide-react';
+import { HOME_THESIS } from '../../data/editorialContent';
+import { KEYWORDS } from '../../data/keywords';
+import type { PageId } from '../../types/discourse';
+import { ConceptBriefPanel } from '../ConceptBriefPanel';
+import { KeywordSphere } from '../KeywordSphere';
+
+interface HomePageProps {
+  selectedKeywordId: string | null;
+  onSelectKeyword: (id: string | null) => void;
+  onNavigate: (page: PageId) => void;
+}
+
+export function HomePage({
+  selectedKeywordId,
+  onSelectKeyword,
+  onNavigate,
+}: HomePageProps) {
+  const selectedKeyword = selectedKeywordId
+    ? (KEYWORDS.find((k) => k.id === selectedKeywordId) ?? null)
+    : null;
+
+  return (
+    <div className="mx-auto max-w-[1320px] px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8 lg:pt-12">
+      {/* Compact Editorial Masthead */}
+      <section aria-label="Interactive discourse atlas" className="pb-16 lg:pb-24">
+        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-hairline pb-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs text-ink-muted">
+              Conceptual Atlas <span aria-hidden="true">·</span> AI, Agentic AI, AGI &amp; ASI Discourse
+            </p>
+            <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl lg:text-[44px] lg:leading-[1.12]">
+              Mapping the Self Driving Economy
+            </h1>
+          </div>
+          <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
+            An interactive circular lexicon of thirty-eight foundational ideas shaping autonomous
+            markets, human–agent institutions, and frontier intelligence.
+          </p>
+        </div>
+
+        {/* 3D Circular HTML Keyword Cloud + Contextual Brief Panel */}
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-8">
+            <KeywordSphere
+              selectedId={selectedKeywordId}
+              onSelectKeyword={(id) => onSelectKeyword(id)}
+            />
+          </div>
+          <div className="lg:col-span-4">
+            <ConceptBriefPanel
+              selectedKeyword={selectedKeyword}
+              onSelectKeyword={(id) => onSelectKeyword(id)}
+              onClearSelection={() => onSelectKeyword(null)}
+              onNavigate={onNavigate}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Core Thesis Section: H2 Self Driving Economy and Society */}
+      <section
+        aria-labelledby="sde-society-heading"
+        className="border-t border-hairline pt-16 lg:pt-24"
+      >
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* 70% Reading Column */}
+          <div className="lg:col-span-8">
+            <p className="text-xs text-ink-muted">
+              01 <span aria-hidden="true">·</span> Core Thesis
+            </p>
+            <h2
+              id="sde-society-heading"
+              className="mt-3 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl"
+            >
+              {HOME_THESIS.heading}
+            </h2>
+            <p className="mt-4 max-w-2xl font-serif text-lg italic leading-relaxed text-ink-secondary sm:text-xl">
+              {HOME_THESIS.subheading}
+            </p>
+
+            <div className="mt-8 max-w-[68ch] space-y-6 text-base leading-[1.8] text-ink-secondary">
+              {HOME_THESIS.paragraphs.map((paragraph, idx) => (
+                <p key={idx} className={idx === 0 ? 'editorial-dropcap text-ink' : undefined}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </div>
+
+          {/* 30% Archival Margin Notes */}
+          <aside
+            aria-label="Monograph reading pathways"
+            className="flex flex-col justify-start border-t border-hairline pt-8 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-2"
+          >
+            <p className="text-xs font-medium text-ink-muted">Margin Notes &amp; Essays</p>
+            <div className="mt-6 divide-y divide-hairline">
+              {HOME_THESIS.marginNotes.map((note) => (
+                <div key={note.index} className="py-6 first:pt-0 last:pb-0">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-xs text-ink-muted tabular-nums">
+                      {note.index}.
+                    </span>
+                    <h3 className="font-serif text-lg font-medium text-ink">{note.title}</h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{note.body}</p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(note.targetPage)}
+                    className="group mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-lapis transition-colors hover:text-lapis-hover"
+                  >
+                    <span>{note.cta}</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  );
+}
