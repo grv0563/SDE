@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { HOME_THESIS } from '../../data/editorialContent';
 import { KEYWORDS } from '../../data/keywords';
 import type { PageId } from '../../types/discourse';
 import { ConceptBriefPanel } from '../ConceptBriefPanel';
+import { DiscourseTimeline } from '../DiscourseTimeline';
 import { KeywordSphere } from '../KeywordSphere';
 
 interface HomePageProps {
@@ -16,14 +18,25 @@ export function HomePage({
   onSelectKeyword,
   onNavigate,
 }: HomePageProps) {
+  const atlasSectionRef = useRef<HTMLElement | null>(null);
+
   const selectedKeyword = selectedKeywordId
     ? (KEYWORDS.find((k) => k.id === selectedKeywordId) ?? null)
     : null;
 
+  const handleFocusOnSphere = (keywordId: string) => {
+    onSelectKeyword(keywordId);
+    atlasSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="mx-auto max-w-[1320px] px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8 lg:pt-12">
       {/* Compact Editorial Masthead */}
-      <section aria-label="Interactive discourse atlas" className="pb-16 lg:pb-24">
+      <section
+        ref={atlasSectionRef}
+        aria-label="Interactive discourse atlas"
+        className="scroll-mt-20 pb-16 lg:pb-24"
+      >
         <div className="mb-8 flex flex-col justify-between gap-4 border-b border-hairline pb-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs text-ink-muted">
@@ -58,6 +71,12 @@ export function HomePage({
         </div>
       </section>
 
+      {/* D3.js Longitudinal Discourse Evolution Timeline */}
+      <DiscourseTimeline
+        selectedKeywordId={selectedKeywordId}
+        onFocusOnSphere={handleFocusOnSphere}
+      />
+
       {/* Core Thesis Section: H2 Self Driving Economy and Society */}
       <section
         aria-labelledby="sde-society-heading"
@@ -67,7 +86,7 @@ export function HomePage({
           {/* 70% Reading Column */}
           <div className="lg:col-span-8">
             <p className="text-xs text-ink-muted">
-              01 <span aria-hidden="true">·</span> Core Thesis
+              02 <span aria-hidden="true">·</span> Core Thesis
             </p>
             <h2
               id="sde-society-heading"
