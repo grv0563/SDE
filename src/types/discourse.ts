@@ -15,11 +15,17 @@ export type ClusterId =
   | 'mind-philosophy'
   | 'governance-frontier';
 
+export type RadialLayer = 1 | 2 | 3;
+
+export type ShiftTier = 'Technological' | 'Business' | 'Societal';
+
 export interface KeywordNode {
   id: string;
   label: string;
   sphereLabel: string;
   cluster: Exclude<ClusterId, 'all'>;
+  layer: RadialLayer;
+  shift: ShiftTier;
   summary: string;
   discourseContext: string;
   subItems?: string[];

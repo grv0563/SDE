@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, Search, X } from 'lucide-react';
-import { CLUSTERS, CLUSTER_LABELS, KEYWORDS, getGoogleResearchUrl } from '../data/keywords';
-import type { ClusterId, KeywordNode } from '../types/discourse';
+import {
+  CLUSTERS,
+  CLUSTER_LABELS,
+  KEYWORDS,
+  LAYER_METADATA,
+  SHIFT_TIERS,
+  getGoogleResearchUrl,
+} from '../data/keywords';
+import type { ClusterId, KeywordNode, RadialLayer, ShiftTier } from '../types/discourse';
 
 interface KeywordSphereProps {
   selectedId: string | null;
@@ -10,34 +17,167 @@ interface KeywordSphereProps {
 
 interface SpherePoint {
   id: string;
+  layer: RadialLayer;
+  r: number;
+  // Unit direction vector (for rotation targeting)
+  ux: number;
+  uy: number;
+  uz: number;
+  // Scaled 3D position on its concentric shell
   x: number;
   y: number;
   z: number;
 }
 
-function computeFibonacciSphere(items: KeywordNode[]): SpherePoint[] {
-  const count = items.length;
+const SHELL_RADII: Record<RadialLayer, number> = {
+  1: 0.35,
+  2: 0.65,
+  3: 1.0,
+};
+
+// Distinct phase offsets per shell prevent inner/middle/outer nodes from aligning on identical rays
+const SHELL_PHASE_OFFSET: Record<RadialLayer, number> = {
+  1: 0.4,
+  2: 2.1,
+  3: 4.0,
+};
+
+function deterministicJitter(index: number, layer: RadialLayer): number {
+  const seed = Math.sin((index + 1) * 12.9898 + layer * 78.233) * 43758.5453;
+  const frac = seed - Math.floor(seed); // [0, 1)
+  return (frac * 2 - 1) * 0.03; // [-0.03, +0.03]
+}
+
+function computeConcentricShellPoints(items: KeywordNode[]): SpherePoint[] {
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  return items.map((item, idx) => {
-    const y = 1 - (idx / (count - 1)) * 2;
-    const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = goldenAngle * idx;
-    const x = Math.cos(theta) * radiusAtY;
-    const z = Math.sin(theta) * radiusAtY;
-    return { id: item.id, x, y, z };
+  const groups: Record<RadialLayer, KeywordNode[]> = { 1: [], 2: [], 3: [] };
+
+  for (const item of items) {
+    groups[item.layer].push(item);
+  }
+
+  const pointById: Record<string, SpherePoint> = {};
+
+  ([1, 2, 3] as RadialLayer[]).forEach((layer) => {
+    const group = groups[layer];
+    const count = group.length;
+    const baseR = SHELL_RADII[layer];
+    const phase = SHELL_PHASE_OFFSET[layer];
+
+    group.forEach((item, idx) => {
+      // Slightly inset poles (0.94 range) so labels don't bunch tightly at exact +/-Y poles
+      const y = count > 1 ? (1 - (idx / (count - 1)) * 2) * 0.94 : 0;
+      const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = goldenAngle * idx + phase;
+      const ux = Math.cos(theta) * radiusAtY;
+      const uz = Math.sin(theta) * radiusAtY;
+      const uy = y;
+      const r = baseR + deterministicJitter(idx, layer);
+
+      pointById[item.id] = {
+        id: item.id,
+        layer,
+        r,
+        ux,
+        uy,
+        uz,
+        x: ux * r,
+        y: uy * r,
+        z: uz * r,
+      };
+    });
   });
+
+  // Preserve original KEYWORDS array order so indices match
+  return items.map((item) => pointById[item.id]);
 }
 
 function shortestAngleDiff(current: number, target: number): number {
   const twoPi = Math.PI * 2;
-  let diff = ((target - current + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+  let diff = (((target - current + Math.PI) % twoPi) + twoPi) % twoPi - Math.PI;
   if (diff < -Math.PI) diff += twoPi;
   return diff;
+}
+
+// Precompute ring unit coordinates for 3D wireframe circles (equator + 2 orthogonal meridians)
+const RING_SEGMENTS = 48;
+const RING_ANGLES = Array.from({ length: RING_SEGMENTS + 1 }, (_, i) => (i / RING_SEGMENTS) * Math.PI * 2);
+
+interface WireframeRingSpec {
+  key: string;
+  radius: number;
+  plane: 'equator' | 'meridian-xy' | 'meridian-yz';
+  dashed?: boolean;
+}
+
+const WIREFRAME_RINGS: WireframeRingSpec[] = [
+  { key: 'r1-eq', radius: 0.35, plane: 'equator', dashed: true },
+  { key: 'r1-m1', radius: 0.35, plane: 'meridian-xy', dashed: true },
+  { key: 'r2-eq', radius: 0.65, plane: 'equator' },
+  { key: 'r2-m1', radius: 0.65, plane: 'meridian-xy', dashed: true },
+  { key: 'r2-m2', radius: 0.65, plane: 'meridian-yz', dashed: true },
+  { key: 'r3-eq', radius: 1.0, plane: 'equator' },
+  { key: 'r3-m1', radius: 1.0, plane: 'meridian-xy' },
+  { key: 'r3-m2', radius: 1.0, plane: 'meridian-yz' },
+];
+
+function projectRingPath(
+  spec: WireframeRingSpec,
+  cosY: number,
+  sinY: number,
+  cosX: number,
+  sinX: number,
+  cx: number,
+  cy: number,
+  maxRadius: number,
+  focal: number,
+): string {
+  const r = spec.radius;
+  let d = '';
+
+  for (let i = 0; i < RING_ANGLES.length; i += 1) {
+    const a = RING_ANGLES[i];
+    const ca = Math.cos(a) * r;
+    const sa = Math.sin(a) * r;
+
+    let px = 0;
+    let py = 0;
+    let pz = 0;
+
+    if (spec.plane === 'equator') {
+      px = ca;
+      py = 0;
+      pz = sa;
+    } else if (spec.plane === 'meridian-xy') {
+      px = ca;
+      py = sa;
+      pz = 0;
+    } else {
+      px = 0;
+      py = sa;
+      pz = ca;
+    }
+
+    const x1 = px * cosY + pz * sinY;
+    const z1 = -px * sinY + pz * cosY;
+    const y2 = py * cosX - z1 * sinX;
+    const z2 = py * sinX + z1 * cosX;
+
+    const perspective = focal / (focal - z2 * maxRadius * 0.88);
+    const sx = cx + x1 * maxRadius * perspective;
+    const sy = cy + y2 * maxRadius * perspective;
+
+    d += i === 0 ? `M${sx.toFixed(1)},${sy.toFixed(1)}` : `L${sx.toFixed(1)},${sy.toFixed(1)}`;
+  }
+
+  return `${d}Z`;
 }
 
 export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const nodeRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const ringRefs = useRef<Record<string, SVGPathElement | null>>({});
+  const silhouetteRefs = useRef<Record<string, SVGCircleElement | null>>({});
 
   const [activeCluster, setActiveCluster] = useState<ClusterId>('all');
   const [isPaused, setIsPaused] = useState<boolean>(() => {
@@ -46,9 +186,11 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
   });
   const [indexOpen, setIndexOpen] = useState(false);
   const [indexQuery, setIndexQuery] = useState('');
+  const [indexCategory, setIndexCategory] = useState<ClusterId>('all');
+  const [indexShift, setIndexShift] = useState<'All' | ShiftTier>('All');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const basePoints = useMemo(() => computeFibonacciSphere(KEYWORDS), []);
+  const basePoints = useMemo(() => computeConcentricShellPoints(KEYWORDS), []);
   const pointMap = useMemo(() => {
     const map: Record<string, SpherePoint> = {};
     for (const pt of basePoints) {
@@ -59,17 +201,17 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
 
   // Ref-driven kinematic state for smooth 60fps compositor-only animation
   const stateRef = useRef({
-    rotX: -0.18,
-    rotY: 0.35,
+    rotX: -0.2,
+    rotY: 0.38,
     velX: 0,
-    velY: 0.0022,
+    velY: 0.0019,
     dragging: false,
     dragMoved: false,
     lastPointerX: 0,
     lastPointerY: 0,
-    radius: 230,
-    width: 560,
-    height: 520,
+    radius: 245,
+    width: 640,
+    height: 580,
     targetRotX: null as number | null,
     targetRotY: null as number | null,
     hoveredId: null as string | null,
@@ -79,7 +221,6 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
     reducedMotion: false,
   });
 
-  // Sync React states into animation ref without restarting the loop
   useEffect(() => {
     stateRef.current.hoveredId = hoveredId;
   }, [hoveredId]);
@@ -99,10 +240,9 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
     const pt = pointMap[selectedId];
     if (!pt) return;
 
-    // Solve Y then X rotation that places (pt.x, pt.y, pt.z) at (0, 0, +1)
-    const targetY = -Math.atan2(pt.x, pt.z);
-    const zAfterY = Math.sqrt(pt.x * pt.x + pt.z * pt.z);
-    const targetX = Math.atan2(pt.y, zAfterY);
+    const targetY = -Math.atan2(pt.ux, pt.uz);
+    const zAfterY = Math.sqrt(pt.ux * pt.ux + pt.uz * pt.uz);
+    const targetX = Math.atan2(pt.uy, zAfterY);
 
     stateRef.current.targetRotY = targetY;
     stateRef.current.targetRotX = Math.max(-1.2, Math.min(1.2, targetX));
@@ -129,11 +269,10 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
 
     const updateSize = () => {
       const rect = el.getBoundingClientRect();
-      const w = rect.width || 560;
-      const h = rect.height || 520;
+      const w = rect.width || 640;
+      const h = rect.height || 580;
       const minDim = Math.min(w, h);
-      // Leave generous horizontal padding so longer labels never clip at container edges
-      const computedRadius = Math.max(122, Math.min(238, minDim * 0.4));
+      const computedRadius = Math.max(132, Math.min(252, minDim * 0.425));
       stateRef.current.width = w;
       stateRef.current.height = h;
       stateRef.current.radius = computedRadius;
@@ -145,7 +284,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
     return () => observer.disconnect();
   }, []);
 
-  // 60fps 3D projection loop
+  // 60fps 3D concentric shell + rotating wireframe projection loop
   useEffect(() => {
     let frameId = 0;
 
@@ -165,11 +304,9 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
         }
       } else if (!s.dragging) {
         if (!s.isPaused && !s.hoveredId && !s.reducedMotion) {
-          // Gentle inertial blend back to calm orbital drift
-          s.velY += (0.0022 - s.velY) * 0.03;
-          s.velX += (0.00025 - s.velX) * 0.04;
+          s.velY += (0.0019 - s.velY) * 0.03;
+          s.velX += (0.0002 - s.velX) * 0.04;
         } else {
-          // Decelerate smoothly to rest on pause or hover
           s.velX *= 0.85;
           s.velY *= 0.85;
         }
@@ -183,49 +320,102 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
       const sinX = Math.sin(s.rotX);
       const cx = s.width / 2;
       const cy = s.height / 2;
-      const radius = s.radius;
-      const focal = radius * 2.85;
+      const maxRadius = s.radius;
+      const focal = maxRadius * 3.1;
 
+      // Update concentric circular silhouettes
+      ([1, 2, 3] as RadialLayer[]).forEach((layer) => {
+        const circleEl = silhouetteRefs.current[`shell-${layer}`];
+        if (!circleEl) return;
+        circleEl.setAttribute('cx', cx.toFixed(1));
+        circleEl.setAttribute('cy', cy.toFixed(1));
+        circleEl.setAttribute('r', (maxRadius * SHELL_RADII[layer]).toFixed(1));
+      });
+
+      // Update rotating 3D latitude/longitude wireframe rings in #e5e5e0
+      for (let i = 0; i < WIREFRAME_RINGS.length; i += 1) {
+        const spec = WIREFRAME_RINGS[i];
+        const pathEl = ringRefs.current[spec.key];
+        if (!pathEl) continue;
+        pathEl.setAttribute(
+          'd',
+          projectRingPath(spec, cosY, sinY, cosX, sinX, cx, cy, maxRadius, focal),
+        );
+      }
+
+      // Project all 100 concentric shell nodes
       for (let i = 0; i < basePoints.length; i += 1) {
         const pt = basePoints[i];
         const kw = KEYWORDS[i];
         const el = nodeRefs.current[pt.id];
         if (!el) continue;
 
-        // Rotate around Y axis
+        // Rotate around Y then X
         const x1 = pt.x * cosY + pt.z * sinY;
         const z1 = -pt.x * sinY + pt.z * cosY;
-        // Rotate around X axis
         const y2 = pt.y * cosX - z1 * sinX;
         const z2 = pt.y * sinX + z1 * cosX;
 
-        const perspective = focal / (focal - z2 * radius * 0.92);
-        const screenX = cx + x1 * radius * perspective;
-        const screenY = cy + y2 * radius * perspective;
+        const perspective = focal / (focal - z2 * maxRadius * 0.88);
+        const screenX = cx + x1 * maxRadius * perspective;
+        const screenY = cy + y2 * maxRadius * perspective;
 
-        // Normalized depth: 0 (far back) -> 1 (front apex)
-        const depth = (z2 + 1) / 2;
+        // Normalized shell-local z in [-1, +1] for consistent hemisphere dimming per shell
+        const localZ = Math.max(-1, Math.min(1, z2 / pt.r));
         const isSelected = s.selectedId === kw.id;
         const isHovered = s.hoveredId === kw.id;
         const matchesCluster = s.activeCluster === 'all' || kw.cluster === s.activeCluster;
 
-        let scale = 0.72 + depth * 0.36;
-        if (kw.prominence === 'primary') {
-          scale += 0.06;
-        }
-        if (isSelected || isHovered) {
-          scale = Math.max(scale, 1.08);
+        // Depth-adjusted scale per radial shell
+        let scale = 0.78 + ((z2 + 1) / 2) * 0.28;
+        if (pt.layer === 1) {
+          scale = 0.86 + ((localZ + 1) / 2) * 0.16;
+        } else if (pt.layer === 2) {
+          scale = 0.82 + ((localZ + 1) / 2) * 0.22;
+        } else {
+          scale = 0.80 + ((localZ + 1) / 2) * 0.28;
         }
 
-        let opacity = 0.22 + depth * 0.78;
+        if (isSelected) {
+          scale = Math.max(scale, 1.1);
+        } else if (isHovered) {
+          scale = Math.max(scale, 1.06);
+        }
+
+        // Opacity curve: back hemisphere (z < 0) dims smoothly to 0.15; front scales cleanly by shell tier
+        let opacity: number;
+        if (z2 < 0) {
+          // Smoothly attenuate from equatorial threshold down to 0.15 at back pole
+          const backFactor = 1 + localZ; // 0 at back pole, 1 at equator
+          const equatorBase = pt.layer === 1 ? 0.32 : pt.layer === 2 ? 0.42 : 0.48;
+          opacity = 0.15 + backFactor * (equatorBase - 0.15);
+        } else {
+          // Front hemisphere (localZ in [0, 1])
+          if (pt.layer === 1) {
+            // Inner shell: base 0.50, scaling smoothly up to 0.88 at front apex
+            opacity = 0.50 + localZ * 0.38;
+          } else if (pt.layer === 2) {
+            // Middle shell: base 0.75, scaling up to 0.94 at front apex
+            opacity = 0.75 + localZ * 0.19;
+          } else {
+            // Outer shell: base 0.95, scaling up to 1.0 at front apex
+            opacity = 0.95 + localZ * 0.05;
+          }
+        }
+
         if (!matchesCluster) {
-          opacity *= 0.22;
-        }
-        if (isSelected || isHovered) {
-          opacity = 1;
+          opacity *= 0.16;
         }
 
-        const zIndex = isSelected ? 60 : isHovered ? 55 : Math.round(depth * 40) + 5;
+        if (isSelected) {
+          opacity = 1;
+        } else if (isHovered) {
+          opacity = pt.layer === 1 ? 0.92 : 1;
+        }
+
+        // Z-index ordered by real 3D z2 depth so outer front nodes always stack above inner & back nodes
+        const depthZIndex = Math.round((z2 + 1.1) * 28) + 5;
+        const zIndex = isSelected ? 90 : isHovered ? 85 : depthZIndex;
 
         el.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
@@ -260,11 +450,11 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
     s.lastPointerX = event.clientX;
     s.lastPointerY = event.clientY;
 
-    const sensitivity = 0.0055;
+    const sensitivity = 0.0052;
     s.rotY += dx * sensitivity;
     s.rotX -= dy * sensitivity;
-    s.velY = dx * sensitivity * 0.65;
-    s.velX = -dy * sensitivity * 0.65;
+    s.velY = dx * sensitivity * 0.62;
+    s.velX = -dy * sensitivity * 0.62;
   }, []);
 
   const handlePointerUp = useCallback(() => {
@@ -274,11 +464,20 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
   const handleResetView = useCallback(() => {
     setActiveCluster('all');
     setIsPaused(false);
-    stateRef.current.targetRotX = -0.18;
-    stateRef.current.targetRotY = 0.35;
+    stateRef.current.targetRotX = -0.2;
+    stateRef.current.targetRotY = 0.38;
     stateRef.current.velX = 0;
-    stateRef.current.velY = 0.0022;
+    stateRef.current.velY = 0.0019;
   }, []);
+
+  const handleOpenIndex = useCallback(() => {
+    setIndexOpen((open) => {
+      if (!open) {
+        setIndexCategory(activeCluster);
+      }
+      return !open;
+    });
+  }, [activeCluster]);
 
   const handleKeywordClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -297,20 +496,49 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
     return [...KEYWORDS]
       .sort((a, b) => a.label.localeCompare(b.label))
       .filter((kw) => {
-        const clusterOk = activeCluster === 'all' || kw.cluster === activeCluster;
-        if (!clusterOk) return false;
+        const categoryOk = indexCategory === 'all' || kw.cluster === indexCategory;
+        const shiftOk = indexShift === 'All' || kw.shift === indexShift;
+        if (!categoryOk || !shiftOk) return false;
         if (!q) return true;
         return (
           kw.label.toLowerCase().includes(q) ||
           kw.summary.toLowerCase().includes(q) ||
-          CLUSTER_LABELS[kw.cluster].toLowerCase().includes(q)
+          CLUSTER_LABELS[kw.cluster].toLowerCase().includes(q) ||
+          kw.shift.toLowerCase().includes(q) ||
+          LAYER_METADATA[kw.layer].shortName.toLowerCase().includes(q)
         );
       });
-  }, [activeCluster, indexQuery]);
+  }, [indexCategory, indexShift, indexQuery]);
+
+  const getLayerTypographyClass = (kw: KeywordNode, isSelected: boolean, isHovered: boolean) => {
+    if (isSelected) {
+      return 'bg-lapis text-white font-semibold shadow-sm text-[12.5px] sm:text-[13.5px]';
+    }
+    if (isHovered) {
+      if (kw.layer === 1) {
+        return 'bg-lapis-soft text-lapis font-mono font-medium text-[10px] sm:text-[11px]';
+      }
+      if (kw.layer === 2) {
+        return 'bg-lapis-soft text-lapis font-sans font-semibold text-[11px] sm:text-[12.5px]';
+      }
+      return 'bg-lapis-soft text-lapis font-serif font-semibold text-[13px] sm:text-[15px]';
+    }
+
+    if (kw.layer === 1) {
+      // Inner Shell (r = 0.35): clean monospace/sans styling, 10px-11px
+      return 'font-mono text-[10px] tracking-tight text-ink-secondary sm:text-[11px]';
+    }
+    if (kw.layer === 2) {
+      // Middle Shell (r = 0.65): medium weight sans-serif, 11px-13px
+      return 'font-sans text-[11px] font-medium text-ink sm:text-[12.5px]';
+    }
+    // Outer Shell (r = 1.0): bold/semibold serif typography, 13px-15px
+    return 'font-serif text-[13px] font-semibold text-ink sm:text-[15px]';
+  };
 
   return (
     <div className="flex flex-col">
-      {/* Cluster Filter Bar */}
+      {/* Top Category Filter Bar + Controls */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
@@ -338,7 +566,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
           })}
         </div>
 
-        {/* Utility Controls */}
+        {/* Utility Controls: Pause, Reset, Index (100) */}
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -362,9 +590,9 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
 
           <button
             type="button"
-            onClick={() => setIndexOpen((open) => !open)}
+            onClick={handleOpenIndex}
             aria-expanded={indexOpen}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 tabular-nums ${
               indexOpen
                 ? 'border-lapis bg-lapis text-white'
                 : 'border-hairline bg-surface text-ink-secondary hover:border-hairline-strong hover:text-ink'
@@ -376,7 +604,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
         </div>
       </div>
 
-      {/* 3D Interactive Circular HTML Keyword Sphere */}
+      {/* 3D Interactive 3-Shell Concentric HTML Keyword Sphere */}
       <div
         ref={stageRef}
         onPointerDown={handlePointerDown}
@@ -384,55 +612,53 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className="relative h-[430px] w-full select-none overflow-hidden rounded-xl border border-hairline bg-surface sm:h-[520px] lg:h-[580px] cursor-grab active:cursor-grabbing touch-none"
-        aria-label={`Interactive 3D circular keyword cloud of ${KEYWORDS.length} AI, Agentic AI, AGI and Self Driving Economy concepts`}
+        className="relative h-[460px] w-full select-none overflow-hidden rounded-xl border border-hairline bg-surface sm:h-[540px] lg:h-[600px] cursor-grab active:cursor-grabbing touch-none"
+        aria-label={`Interactive 3D concentric circular keyword cloud of ${KEYWORDS.length} AI, Agentic AI, AGI and Self Driving Economy concepts`}
       >
-        {/* Subtle Architectural Meridian & Orbital Framing SVG */}
+        {/* Dynamic 3-Shell Concentric Latitude/Longitude Wireframes in #e5e5e0 */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 600 600"
-          className="pointer-events-none absolute inset-0 h-full w-full text-hairline"
-          preserveAspectRatio="xMidYMid meet"
+          className="pointer-events-none absolute inset-0 h-full w-full"
         >
-          <circle cx="300" cy="300" r="245" fill="none" stroke="currentColor" strokeWidth="1" />
-          <circle
-            cx="300"
-            cy="300"
-            r="185"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="0.75"
-            strokeDasharray="3 5"
-          />
-          <ellipse
-            cx="300"
-            cy="300"
-            rx="245"
-            ry="88"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="0.75"
-            opacity="0.75"
-          />
-          <ellipse
-            cx="300"
-            cy="300"
-            rx="92"
-            ry="245"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="0.75"
-            opacity="0.6"
-          />
-          <line x1="300" y1="32" x2="300" y2="568" stroke="currentColor" strokeWidth="0.6" opacity="0.5" />
-          <line x1="32" y1="300" x2="568" y2="300" stroke="currentColor" strokeWidth="0.6" opacity="0.5" />
+          {/* Outer, Middle, and Inner Concentric Shell Silhouettes */}
+          {([3, 2, 1] as RadialLayer[]).map((layer) => (
+            <circle
+              key={`shell-${layer}`}
+              ref={(el) => {
+                silhouetteRefs.current[`shell-${layer}`] = el;
+              }}
+              cx="320"
+              cy="290"
+              r={240 * SHELL_RADII[layer]}
+              fill="none"
+              stroke="#e5e5e0"
+              strokeWidth={layer === 3 ? 1 : 0.85}
+              strokeDasharray={layer === 1 ? '2 4' : layer === 2 ? '3 4' : undefined}
+              opacity={layer === 3 ? 0.95 : layer === 2 ? 0.8 : 0.7}
+            />
+          ))}
+
+          {/* Rotating 3D Latitude & Meridian Wireframe Guides */}
+          {WIREFRAME_RINGS.map((ring) => (
+            <path
+              key={ring.key}
+              ref={(el) => {
+                ringRefs.current[ring.key] = el;
+              }}
+              d=""
+              fill="none"
+              stroke="#e5e5e0"
+              strokeWidth={ring.radius === 1.0 ? 0.85 : 0.7}
+              strokeDasharray={ring.dashed ? '2 4' : undefined}
+              opacity={ring.radius === 1.0 ? 0.85 : ring.radius === 0.65 ? 0.7 : 0.55}
+            />
+          ))}
         </svg>
 
-        {/* Native HTML <a> Hyperlinks Projected on the 3D Sphere */}
+        {/* Native HTML <a> Hyperlinks Projected across 3 Concentric 3D Shells */}
         {KEYWORDS.map((kw) => {
           const isSelected = selectedId === kw.id;
           const isHovered = hoveredId === kw.id;
-          const isPrimary = kw.prominence === 'primary';
           const matchesCluster = activeCluster === 'all' || kw.cluster === activeCluster;
 
           return (
@@ -449,19 +675,14 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
               onMouseLeave={() => setHoveredId((prev) => (prev === kw.id ? null : prev))}
               onFocus={() => setHoveredId(kw.id)}
               onBlur={() => setHoveredId((prev) => (prev === kw.id ? null : prev))}
-              title={`${kw.label} — Click for brief, Ctrl/Cmd+Click for Google discourse`}
-              className={`absolute left-0 top-0 inline-block whitespace-nowrap rounded px-2 py-1 leading-none transition-colors duration-150 will-change-transform ${
-                isSelected
-                  ? 'bg-lapis text-white font-semibold shadow-sm'
-                  : isHovered
-                    ? 'bg-lapis-soft text-lapis font-semibold'
-                    : isPrimary
-                      ? 'font-serif text-[14.5px] font-medium text-ink sm:text-[15.5px]'
-                      : 'font-sans text-[12px] font-medium text-ink-secondary sm:text-[13px]'
-              } ${!matchesCluster && !isSelected ? 'pointer-events-none' : ''}`}
+              title={`${kw.label} (${LAYER_METADATA[kw.layer].shortName} · ${kw.shift}) — Click for brief`}
+              className={`absolute left-0 top-0 inline-block whitespace-nowrap rounded px-2 py-0.5 leading-none transition-colors duration-150 will-change-transform ${getLayerTypographyClass(
+                kw,
+                isSelected,
+                isHovered,
+              )} ${!matchesCluster && !isSelected ? 'pointer-events-none' : ''}`}
               style={{
-                // Initial fallback before first RAF tick
-                transform: 'translate3d(280px, 260px, 0) translate(-50%, -50%)',
+                transform: 'translate3d(320px, 290px, 0) translate(-50%, -50%)',
               }}
             >
               {kw.sphereLabel}
@@ -469,30 +690,30 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
           );
         })}
 
-        {/* Quiet Bottom Interaction Caption */}
-        <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-center justify-between text-xs text-ink-muted">
-          <span>Drag to rotate · Click any term for brief</span>
-          <span className="hidden font-mono tabular-nums sm:inline">
-            {KEYWORDS.length} concepts · 3D HTML Atlas
+        {/* Quiet Bottom Shell Depth Legend & Interaction Hint */}
+        <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-center justify-between gap-3 text-[11px] text-ink-muted">
+          <span>Drag to rotate · Click any concept for brief</span>
+          <span className="hidden font-mono tabular-nums md:inline">
+            L1 Core 0.35 · L2 Shell 0.65 · L3 Horizon 1.0 · {KEYWORDS.length} concepts
           </span>
         </div>
 
-        {/* Accessible Searchable Index Overlay Drawer */}
+        {/* Accessible Searchable Index (100) Overlay Drawer with Category & Shift Filters */}
         {indexOpen && (
           <div
             role="dialog"
             aria-label={`Search all ${KEYWORDS.length} concepts`}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute inset-0 z-70 flex flex-col bg-surface/98 p-4 backdrop-blur-sm sm:p-6"
+            className="absolute inset-0 z-95 flex flex-col bg-surface/98 p-4 backdrop-blur-sm sm:p-6"
           >
-            <div className="mb-4 flex items-center justify-between gap-3 border-b border-hairline pb-3">
+            <div className="mb-3 flex items-center justify-between gap-3">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
                   type="search"
                   value={indexQuery}
                   onChange={(e) => setIndexQuery(e.target.value)}
-                  placeholder={`Filter ${KEYWORDS.length} AI, Agentic, AGI & ASI concepts...`}
+                  placeholder={`Search ${KEYWORDS.length} concepts by term, brief, layer, or shift...`}
                   autoFocus
                   className="h-10 w-full rounded-md border border-hairline bg-canvas pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-lapis focus:outline-none"
                 />
@@ -507,13 +728,75 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
               </button>
             </div>
 
+            {/* Dual Filter Row: Category + Shift Tier */}
+            <div className="mb-4 flex flex-col gap-2.5 border-b border-hairline pb-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-1">
+                {CLUSTERS.map((cluster) => {
+                  const active = indexCategory === cluster.id;
+                  return (
+                    <button
+                      key={cluster.id}
+                      type="button"
+                      onClick={() => setIndexCategory(cluster.id)}
+                      className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-ink text-white'
+                          : 'bg-surface-subtle text-ink-secondary hover:text-ink'
+                      }`}
+                    >
+                      {cluster.id === 'all' ? 'All Categories' : cluster.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5 self-start sm:self-auto">
+                {SHIFT_TIERS.map((shift) => {
+                  const active = indexShift === shift;
+                  return (
+                    <button
+                      key={shift}
+                      type="button"
+                      onClick={() => setIndexShift(shift)}
+                      className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-lapis text-white'
+                          : 'text-ink-secondary hover:text-ink'
+                      }`}
+                    >
+                      {shift === 'All' ? 'All Shifts' : shift}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mb-2 flex items-center justify-between text-xs text-ink-muted">
+              <span className="font-mono tabular-nums">
+                Showing {filteredIndexKeywords.length} of {KEYWORDS.length} concepts
+              </span>
+              {(indexCategory !== 'all' || indexShift !== 'All' || indexQuery) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIndexCategory('all');
+                    setIndexShift('All');
+                    setIndexQuery('');
+                  }}
+                  className="text-lapis hover:underline"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+
             <div className="flex-1 overflow-y-auto pr-1">
               {filteredIndexKeywords.length === 0 ? (
                 <p className="py-8 text-center text-sm text-ink-muted">
-                  No concepts match &ldquo;{indexQuery}&rdquo;.
+                  No concepts match the current filter selection.
                 </p>
               ) : (
-                <ul className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2">
                   {filteredIndexKeywords.map((kw) => {
                     const active = selectedId === kw.id;
                     return (
@@ -521,16 +804,21 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
                         <button
                           type="button"
                           onClick={() => {
+                            if (activeCluster !== 'all' && activeCluster !== kw.cluster) {
+                              setActiveCluster('all');
+                            }
                             onSelectKeyword(kw.id);
                             setIndexOpen(false);
                           }}
-                          className={`flex w-full items-baseline justify-between gap-2 py-2.5 text-left transition-colors ${
+                          className={`flex w-full flex-col gap-0.5 py-2.5 text-left transition-colors ${
                             active ? 'text-lapis' : 'text-ink hover:text-lapis'
                           }`}
                         >
-                          <span className="text-sm font-medium">{kw.label}</span>
-                          <span className="shrink-0 text-xs text-ink-muted">
-                            {CLUSTER_LABELS[kw.cluster]}
+                          <span className="text-sm font-medium leading-snug">{kw.label}</span>
+                          <span className="text-[11px] text-ink-muted">
+                            {CLUSTER_LABELS[kw.cluster]} <span aria-hidden="true">·</span>{' '}
+                            <span className="font-mono tabular-nums">L{kw.layer}</span>{' '}
+                            <span aria-hidden="true">·</span> {kw.shift}
                           </span>
                         </button>
                       </li>

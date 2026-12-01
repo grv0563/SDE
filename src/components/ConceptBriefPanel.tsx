@@ -2,11 +2,12 @@ import { ArrowRight, ArrowUpRight, Compass, X } from 'lucide-react';
 import {
   CLUSTER_LABELS,
   KEYWORDS,
+  LAYER_METADATA,
   PAGE_LABELS,
   STARTER_KEYWORD_IDS,
   getGoogleResearchUrl,
 } from '../data/keywords';
-import type { KeywordNode, PageId } from '../types/discourse';
+import type { KeywordNode, PageId, RadialLayer } from '../types/discourse';
 
 interface ConceptBriefPanelProps {
   selectedKeyword: KeywordNode | null;
@@ -34,7 +35,7 @@ export function ConceptBriefPanel({
         <div>
           <div className="mb-3 flex items-center gap-2 text-xs text-ink-muted">
             <Compass className="h-3.5 w-3.5 text-lapis" aria-hidden="true" />
-            <span>Conceptual Atlas</span>
+            <span>3-Tier Concentric Atlas</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{KEYWORDS.length} Entries</span>
           </div>
@@ -44,25 +45,51 @@ export function ConceptBriefPanel({
           </h2>
 
           <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-            Every term suspended in the circular cloud represents a load-bearing concept in
-            mainstream AI, Agentic AI, AGI, and ASI debates. Click any hyperlink on the sphere to
-            read its conceptual brief, trace neighboring terms, or open live Google research.
+            One hundred concepts arranged across three concentric orbital shells—from physical
+            compute primitives at the core to enterprise scaffolding and macro-societal shifts at
+            the horizon.
           </p>
 
-          <div className="mt-6 border-t border-hairline pt-5">
-            <p className="mb-3 text-xs font-medium text-ink-muted">Suggested starting points</p>
+          {/* Compact Concentric Shell Key */}
+          <dl className="mt-5 divide-y divide-hairline border-y border-hairline text-xs">
+            {([1, 2, 3] as RadialLayer[]).map((layer) => {
+              const meta = LAYER_METADATA[layer];
+              return (
+                <div key={layer} className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="font-medium text-ink whitespace-nowrap">
+                    <span className="mr-1.5 font-mono text-ink-muted tabular-nums">
+                      L{layer}
+                    </span>
+                    {meta.shortName}
+                  </dt>
+                  <dd className="text-right text-ink-muted">
+                    <span className="font-mono tabular-nums">r={meta.radius.toFixed(2)}</span>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+
+          <div className="mt-5">
+            <p className="mb-2.5 text-xs font-medium text-ink-muted">Suggested starting points</p>
             <ul className="divide-y divide-hairline">
               {starterKeywords.map((item) => (
                 <li key={item.id}>
                   <button
                     type="button"
                     onClick={() => onSelectKeyword(item.id)}
-                    className="group flex w-full items-center justify-between py-2.5 text-left transition-colors"
+                    className="group flex w-full items-center justify-between gap-3 py-2.5 text-left transition-colors"
                   >
-                    <span className="text-sm font-medium text-ink group-hover:text-lapis">
-                      {item.label}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-lapis" />
+                    <div className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-ink group-hover:text-lapis">
+                        {item.label}
+                      </span>
+                      <span className="text-[11px] text-ink-muted">
+                        <span className="font-mono tabular-nums">L{item.layer}</span>{' '}
+                        <span aria-hidden="true">·</span> {item.shift}
+                      </span>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-lapis" />
                   </button>
                 </li>
               ))}
@@ -70,8 +97,8 @@ export function ConceptBriefPanel({
           </div>
         </div>
 
-        <div className="mt-6 border-t border-hairline pt-4 text-xs leading-relaxed text-ink-muted">
-          Tip: Hold Ctrl or Cmd while clicking any term on the sphere to open its Google discourse
+        <div className="mt-5 border-t border-hairline pt-4 text-xs leading-relaxed text-ink-muted">
+          Tip: Hold Ctrl or Cmd while clicking any node on the sphere to open its Google research
           query directly in a new tab.
         </div>
       </aside>
@@ -79,6 +106,7 @@ export function ConceptBriefPanel({
   }
 
   const indexPosition = KEYWORDS.findIndex((k) => k.id === selectedKeyword.id) + 1;
+  const layerMeta = LAYER_METADATA[selectedKeyword.layer];
   const relatedNodes = selectedKeyword.relatedIds
     .map((id) => KEYWORDS.find((k) => k.id === id))
     .filter((k): k is KeywordNode => Boolean(k));
@@ -89,8 +117,9 @@ export function ConceptBriefPanel({
       className="flex h-full flex-col justify-between rounded-xl border border-hairline bg-surface p-6 sm:p-7"
     >
       <div>
+        {/* Category & Entry Number */}
         <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs text-ink-muted">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
             <span className="font-medium text-lapis">
               {CLUSTER_LABELS[selectedKeyword.cluster]}
             </span>
@@ -104,7 +133,7 @@ export function ConceptBriefPanel({
             type="button"
             onClick={onClearSelection}
             aria-label="Close concept brief"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -114,7 +143,24 @@ export function ConceptBriefPanel({
           {selectedKeyword.label}
         </h2>
 
-        <p className="mt-3 text-[15px] leading-relaxed text-ink">
+        {/* Radial Layer & Shift Tier Accession Strip */}
+        <dl className="mt-4 grid grid-cols-2 gap-4 border-y border-hairline py-3 text-xs">
+          <div>
+            <dt className="text-ink-muted">Radial Layer</dt>
+            <dd className="mt-0.5 font-medium text-ink">
+              Layer {selectedKeyword.layer} <span aria-hidden="true">·</span> {layerMeta.shortName}{' '}
+              <span className="font-mono text-ink-muted tabular-nums">
+                ({layerMeta.radius.toFixed(2)})
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-ink-muted">Shift Tier</dt>
+            <dd className="mt-0.5 font-medium text-ink">{selectedKeyword.shift} Shift</dd>
+          </div>
+        </dl>
+
+        <p className="mt-4 text-[15px] leading-relaxed text-ink">
           {selectedKeyword.summary}
         </p>
 
@@ -128,10 +174,11 @@ export function ConceptBriefPanel({
             <p className="mb-2.5 text-xs font-medium text-ink-muted">Taxonomy Tiers</p>
             <ul className="space-y-2">
               {selectedKeyword.subItems.map((sub, i) => (
-                <li key={sub} className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-secondary">
-                  <span className="font-mono text-ink-muted tabular-nums">
-                    0{i + 1}.
-                  </span>
+                <li
+                  key={sub}
+                  className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-secondary"
+                >
+                  <span className="font-mono text-ink-muted tabular-nums">0{i + 1}.</span>
                   <span>{sub}</span>
                 </li>
               ))}
