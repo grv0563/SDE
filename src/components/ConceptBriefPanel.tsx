@@ -54,6 +54,7 @@ export function ConceptBriefPanel({
           <dl className="mt-5 divide-y divide-hairline border-y border-hairline text-xs">
             {([1, 2, 3] as RadialLayer[]).map((layer) => {
               const meta = LAYER_METADATA[layer];
+              const count = KEYWORDS.filter((k) => k.layer === layer).length;
               return (
                 <div key={layer} className="flex items-baseline justify-between gap-3 py-2.5">
                   <dt className="font-medium text-ink whitespace-nowrap">
@@ -62,8 +63,8 @@ export function ConceptBriefPanel({
                     </span>
                     {meta.shortName}
                   </dt>
-                  <dd className="text-right text-ink-muted">
-                    <span className="font-mono tabular-nums">r={meta.radius.toFixed(2)}</span>
+                  <dd className="text-right font-mono text-ink-muted tabular-nums">
+                    {count} <span aria-hidden="true">·</span> r={meta.radius.toFixed(2)}
                   </dd>
                 </div>
               );

@@ -180,6 +180,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
   const silhouetteRefs = useRef<Record<string, SVGCircleElement | null>>({});
 
   const [activeCluster, setActiveCluster] = useState<ClusterId>('all');
+  const [activeLayer, setActiveLayer] = useState<'all' | RadialLayer>('all');
   const [isPaused, setIsPaused] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -187,8 +188,17 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
   const [indexOpen, setIndexOpen] = useState(false);
   const [indexQuery, setIndexQuery] = useState('');
   const [indexCategory, setIndexCategory] = useState<ClusterId>('all');
+  const [indexLayer, setIndexLayer] = useState<'all' | RadialLayer>('all');
   const [indexShift, setIndexShift] = useState<'All' | ShiftTier>('All');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const layerCounts = useMemo(() => {
+    const counts: Record<RadialLayer, number> = { 1: 0, 2: 0, 3: 0 };
+    for (const kw of KEYWORDS) {
+      counts[kw.layer] += 1;
+    }
+    return counts;
+  }, []);
 
   const basePoints = useMemo(() => computeConcentricShellPoints(KEYWORDS), []);
   const pointMap = useMemo(() => {
@@ -217,6 +227,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
     hoveredId: null as string | null,
     selectedId: null as string | null,
     activeCluster: 'all' as ClusterId,
+    activeLayer: 'all' as 'all' | RadialLayer,
     isPaused: false,
     reducedMotion: false,
   });
@@ -228,6 +239,10 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
   useEffect(() => {
     stateRef.current.activeCluster = activeCluster;
   }, [activeCluster]);
+
+  useEffect(() => {
+    stateRef.current.activeLayer = activeLayer;
+  }, [activeLayer]);
 
   useEffect(() => {
     stateRef.current.isPaused = isPaused;
@@ -323,16 +338,31 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
       const maxRadius = s.radius;
       const focal = maxRadius * 3.1;
 
-      // Update concentric circular silhouettes
+      // Update concentric circular silhouettes with subtle active-layer accent
       ([1, 2, 3] as RadialLayer[]).forEach((layer) => {
         const circleEl = silhouetteRefs.current[`shell-${layer}`];
         if (!circleEl) return;
         circleEl.setAttribute('cx', cx.toFixed(1));
         circleEl.setAttribute('cy', cy.toFixed(1));
         circleEl.setAttribute('r', (maxRadius * SHELL_RADII[layer]).toFixed(1));
+        const isFocusedLayer = s.activeLayer === layer;
+        const isDimmedLayer = s.activeLayer !== 'all' && s.activeLayer !== layer;
+        circleEl.setAttribute('stroke', isFocusedLayer ? '#1E3A8A' : '#e5e5e0');
+        circleEl.setAttribute(
+          'opacity',
+          isFocusedLayer
+            ? '0.45'
+            : isDimmedLayer
+              ? '0.28'
+              : layer === 3
+                ? '0.95'
+                : layer === 2
+                  ? '0.8'
+                  : '0.7',
+        );
       });
 
-      // Update rotating 3D latitude/longitude wireframe rings in #e5e5e0
+      // Update rotating 3D latitude/longitude wireframe rings in #e5e5e0 (or soft lapis when isolated)
       for (let i = 0; i < WIREFRAME_RINGS.length; i += 1) {
         const spec = WIREFRAME_RINGS[i];
         const pathEl = ringRefs.current[spec.key];
@@ -340,6 +370,22 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
         pathEl.setAttribute(
           'd',
           projectRingPath(spec, cosY, sinY, cosX, sinX, cx, cy, maxRadius, focal),
+        );
+        const ringLayer: RadialLayer = spec.radius === 0.35 ? 1 : spec.radius === 0.65 ? 2 : 3;
+        const isFocusedRing = s.activeLayer === ringLayer;
+        const isDimmedRing = s.activeLayer !== 'all' && s.activeLayer !== ringLayer;
+        pathEl.setAttribute('stroke', isFocusedRing ? '#1E3A8A' : '#e5e5e0');
+        pathEl.setAttribute(
+          'opacity',
+          isFocusedRing
+            ? '0.35'
+            : isDimmedRing
+              ? '0.2'
+              : spec.radius === 1.0
+                ? '0.85'
+                : spec.radius === 0.65
+                  ? '0.7'
+                  : '0.55',
         );
       }
 
@@ -365,6 +411,8 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
         const isSelected = s.selectedId === kw.id;
         const isHovered = s.hoveredId === kw.id;
         const matchesCluster = s.activeCluster === 'all' || kw.cluster === s.activeCluster;
+        const matchesLayer = s.activeLayer === 'all' || kw.layer === s.activeLayer;
+        const matchesFilter = matchesCluster && matchesLayer;
 
         // Depth-adjusted scale per radial shell
         let scale = 0.78 + ((z2 + 1) / 2) * 0.28;
@@ -403,8 +451,8 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
           }
         }
 
-        if (!matchesCluster) {
-          opacity *= 0.16;
+        if (!matchesFilter) {
+          opacity *= 0.15;
         }
 
         if (isSelected) {
@@ -463,6 +511,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
 
   const handleResetView = useCallback(() => {
     setActiveCluster('all');
+    setActiveLayer('all');
     setIsPaused(false);
     stateRef.current.targetRotX = -0.2;
     stateRef.current.targetRotY = 0.38;
@@ -474,10 +523,11 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
     setIndexOpen((open) => {
       if (!open) {
         setIndexCategory(activeCluster);
+        setIndexLayer(activeLayer);
       }
       return !open;
     });
-  }, [activeCluster]);
+  }, [activeCluster, activeLayer]);
 
   const handleKeywordClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -497,8 +547,9 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
       .sort((a, b) => a.label.localeCompare(b.label))
       .filter((kw) => {
         const categoryOk = indexCategory === 'all' || kw.cluster === indexCategory;
+        const layerOk = indexLayer === 'all' || kw.layer === indexLayer;
         const shiftOk = indexShift === 'All' || kw.shift === indexShift;
-        if (!categoryOk || !shiftOk) return false;
+        if (!categoryOk || !layerOk || !shiftOk) return false;
         if (!q) return true;
         return (
           kw.label.toLowerCase().includes(q) ||
@@ -508,7 +559,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
           LAYER_METADATA[kw.layer].shortName.toLowerCase().includes(q)
         );
       });
-  }, [indexCategory, indexShift, indexQuery]);
+  }, [indexCategory, indexLayer, indexShift, indexQuery]);
 
   const getLayerTypographyClass = (kw: KeywordNode, isSelected: boolean, isHovered: boolean) => {
     if (isSelected) {
@@ -660,6 +711,8 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
           const isSelected = selectedId === kw.id;
           const isHovered = hoveredId === kw.id;
           const matchesCluster = activeCluster === 'all' || kw.cluster === activeCluster;
+          const matchesLayer = activeLayer === 'all' || kw.layer === activeLayer;
+          const matchesFilter = matchesCluster && matchesLayer;
 
           return (
             <a
@@ -680,7 +733,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
                 kw,
                 isSelected,
                 isHovered,
-              )} ${!matchesCluster && !isSelected ? 'pointer-events-none' : ''}`}
+              )} ${!matchesFilter && !isSelected ? 'pointer-events-none' : ''}`}
               style={{
                 transform: 'translate3d(320px, 290px, 0) translate(-50%, -50%)',
               }}
@@ -690,12 +743,52 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
           );
         })}
 
-        {/* Quiet Bottom Shell Depth Legend & Interaction Hint */}
-        <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-center justify-between gap-3 text-[11px] text-ink-muted">
-          <span>Drag to rotate · Click any concept for brief</span>
-          <span className="hidden font-mono tabular-nums md:inline">
-            L1 Core 0.35 · L2 Shell 0.65 · L3 Horizon 1.0 · {KEYWORDS.length} concepts
-          </span>
+        {/* Quiet Bottom Interactive Shell Depth Controls & Interaction Hint */}
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          className="absolute inset-x-4 bottom-3 z-40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted"
+        >
+          <span className="pointer-events-none">Drag to rotate · Click any concept for brief</span>
+
+          <div
+            role="group"
+            aria-label="Filter concentric radial layers"
+            className="flex items-center gap-1 rounded-md border border-[#e5e5e0] bg-surface/92 px-1 py-0.5 backdrop-blur-xs"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveLayer('all')}
+              aria-pressed={activeLayer === 'all'}
+              className={`rounded px-2 py-0.5 font-mono text-[10.5px] transition-colors tabular-nums ${
+                activeLayer === 'all'
+                  ? 'bg-ink text-white'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              All ({KEYWORDS.length})
+            </button>
+            {([1, 2, 3] as RadialLayer[]).map((layer) => {
+              const active = activeLayer === layer;
+              const shortLabel = layer === 1 ? 'L1 Core' : layer === 2 ? 'L2 Shell' : 'L3 Horizon';
+              return (
+                <button
+                  key={layer}
+                  type="button"
+                  onClick={() => setActiveLayer((prev) => (prev === layer ? 'all' : layer))}
+                  aria-pressed={active}
+                  title={`${LAYER_METADATA[layer].name} (r=${SHELL_RADII[layer]}) — ${LAYER_METADATA[layer].description}`}
+                  className={`rounded px-2 py-0.5 font-mono text-[10.5px] transition-colors tabular-nums ${
+                    active
+                      ? 'bg-lapis text-white'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {shortLabel}{' '}
+                  <span className="hidden sm:inline opacity-75">({layerCounts[layer]})</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Accessible Searchable Index (100) Overlay Drawer with Category & Shift Filters */}
@@ -728,8 +821,8 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
               </button>
             </div>
 
-            {/* Dual Filter Row: Category + Shift Tier */}
-            <div className="mb-4 flex flex-col gap-2.5 border-b border-hairline pb-3.5 sm:flex-row sm:items-center sm:justify-between">
+            {/* Multi-Axis Filter Row: Category + Layer + Shift Tier */}
+            <div className="mb-4 flex flex-col gap-2.5 border-b border-hairline pb-3.5">
               <div className="flex flex-wrap items-center gap-1">
                 {CLUSTERS.map((cluster) => {
                   const active = indexCategory === cluster.id;
@@ -750,24 +843,54 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
                 })}
               </div>
 
-              <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5 self-start sm:self-auto">
-                {SHIFT_TIERS.map((shift) => {
-                  const active = indexShift === shift;
-                  return (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setIndexLayer('all')}
+                    className={`rounded px-2 py-1 font-mono text-[11px] transition-colors whitespace-nowrap ${
+                      indexLayer === 'all'
+                        ? 'bg-ink text-white'
+                        : 'text-ink-secondary hover:text-ink'
+                    }`}
+                  >
+                    All Layers
+                  </button>
+                  {([1, 2, 3] as RadialLayer[]).map((layer) => (
                     <button
-                      key={shift}
+                      key={layer}
                       type="button"
-                      onClick={() => setIndexShift(shift)}
-                      className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                        active
+                      onClick={() => setIndexLayer(layer)}
+                      className={`rounded px-2 py-1 font-mono text-[11px] transition-colors whitespace-nowrap tabular-nums ${
+                        indexLayer === layer
                           ? 'bg-lapis text-white'
                           : 'text-ink-secondary hover:text-ink'
                       }`}
                     >
-                      {shift === 'All' ? 'All Shifts' : shift}
+                      L{layer} ({layerCounts[layer]})
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5">
+                  {SHIFT_TIERS.map((shift) => {
+                    const active = indexShift === shift;
+                    return (
+                      <button
+                        key={shift}
+                        type="button"
+                        onClick={() => setIndexShift(shift)}
+                        className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                          active
+                            ? 'bg-lapis text-white'
+                            : 'text-ink-secondary hover:text-ink'
+                        }`}
+                      >
+                        {shift === 'All' ? 'All Shifts' : shift}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -775,11 +898,15 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
               <span className="font-mono tabular-nums">
                 Showing {filteredIndexKeywords.length} of {KEYWORDS.length} concepts
               </span>
-              {(indexCategory !== 'all' || indexShift !== 'All' || indexQuery) && (
+              {(indexCategory !== 'all' ||
+                indexLayer !== 'all' ||
+                indexShift !== 'All' ||
+                indexQuery) && (
                 <button
                   type="button"
                   onClick={() => {
                     setIndexCategory('all');
+                    setIndexLayer('all');
                     setIndexShift('All');
                     setIndexQuery('');
                   }}
@@ -806,6 +933,9 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
                           onClick={() => {
                             if (activeCluster !== 'all' && activeCluster !== kw.cluster) {
                               setActiveCluster('all');
+                            }
+                            if (activeLayer !== 'all' && activeLayer !== kw.layer) {
+                              setActiveLayer('all');
                             }
                             onSelectKeyword(kw.id);
                             setIndexOpen(false);

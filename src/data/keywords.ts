@@ -45,9 +45,9 @@ export const LAYER_METADATA: Record<
 
 export const PAGE_LABELS: Record<PageId, string> = {
   home: 'Home',
-  'sde-what': 'SDE: What',
-  'disruption-patterns': 'AI Disruption Patterns',
-  'grand-convergence': 'Grand Convergence',
+  'sde-what': 'The Thesis (SDE)',
+  'disruption-patterns': 'Disruption & Convergence',
+  'grand-convergence': 'Disruption & Convergence',
   theory: 'Theory',
   'reliability-index': 'Agent Reliability Index',
   about: 'About',
