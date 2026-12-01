@@ -47,8 +47,9 @@ export function HomePage({
             </h1>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
-            An interactive circular lexicon of thirty-eight foundational ideas shaping autonomous
-            markets, human–agent institutions, and frontier intelligence.
+            An interactive circular lexicon of{' '}
+            <span className="font-mono text-ink tabular-nums">{KEYWORDS.length}</span> foundational
+            ideas shaping autonomous markets, human–agent institutions, and global AGI discourse.
           </p>
         </div>
 

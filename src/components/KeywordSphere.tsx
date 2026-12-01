@@ -385,7 +385,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
         className="relative h-[430px] w-full select-none overflow-hidden rounded-xl border border-hairline bg-surface sm:h-[520px] lg:h-[580px] cursor-grab active:cursor-grabbing touch-none"
-        aria-label="Interactive 3D circular keyword cloud of 38 AI and Self Driving Economy concepts"
+        aria-label={`Interactive 3D circular keyword cloud of ${KEYWORDS.length} AI, Agentic AI, AGI and Self Driving Economy concepts`}
       >
         {/* Subtle Architectural Meridian & Orbital Framing SVG */}
         <svg
@@ -456,8 +456,8 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
                   : isHovered
                     ? 'bg-lapis-soft text-lapis font-semibold'
                     : isPrimary
-                      ? 'font-serif text-[15px] font-medium text-ink sm:text-base'
-                      : 'font-sans text-[13px] font-medium text-ink-secondary sm:text-sm'
+                      ? 'font-serif text-[14.5px] font-medium text-ink sm:text-[15.5px]'
+                      : 'font-sans text-[12px] font-medium text-ink-secondary sm:text-[13px]'
               } ${!matchesCluster && !isSelected ? 'pointer-events-none' : ''}`}
               style={{
                 // Initial fallback before first RAF tick
@@ -481,7 +481,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
         {indexOpen && (
           <div
             role="dialog"
-            aria-label="Search all 38 concepts"
+            aria-label={`Search all ${KEYWORDS.length} concepts`}
             onPointerDown={(e) => e.stopPropagation()}
             className="absolute inset-0 z-70 flex flex-col bg-surface/98 p-4 backdrop-blur-sm sm:p-6"
           >
@@ -492,7 +492,7 @@ export function KeywordSphere({ selectedId, onSelectKeyword }: KeywordSphereProp
                   type="search"
                   value={indexQuery}
                   onChange={(e) => setIndexQuery(e.target.value)}
-                  placeholder="Filter 38 AI, Agentic, AGI & ASI concepts..."
+                  placeholder={`Filter ${KEYWORDS.length} AI, Agentic, AGI & ASI concepts...`}
                   autoFocus
                   className="h-10 w-full rounded-md border border-hairline bg-canvas pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-lapis focus:outline-none"
                 />

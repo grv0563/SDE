@@ -546,9 +546,250 @@ export const KEYWORDS: KeywordNode[] = [
       'Both the atomic computational unit of language-model inference (metered cognitive work) and the programmable economic unit of metered settlement across autonomous networks.',
     discourseContext:
       'As inference costs fall and agentic volume surges, token throughput and token pricing become primary macroeconomic indicators of machine productivity.',
-    relatedIds: ['autonomous-economy', 'agentic-commerce', 'a2a-coordination', 'enterprise-agentic-ai'],
+    relatedIds: ['autonomous-economy', 'agentic-commerce', 'a2a-coordination', 'test-time-compute'],
     relatedPage: 'disruption-patterns',
     searchQuery: 'AI token economics inference compute agentic economy',
+  },
+  {
+    id: 'multi-agent-systems',
+    label: 'Multi-Agent Systems',
+    sphereLabel: 'Multi-Agent Systems',
+    cluster: 'autonomous-systems',
+    prominence: 'primary',
+    summary:
+      'Coordinated ensembles of specialized AI agents that decompose goals, exchange state, critique outputs, and resolve complex workflows beyond any single model’s span.',
+    discourseContext:
+      'Shifts engineering focus from monolithic model prompting toward orchestration topologies, consensus verification, and emergent coordination dynamics.',
+    relatedIds: ['a2a-coordination', 'agentic-workflows', 'ai-agents', 'agent-reliability'],
+    relatedPage: 'disruption-patterns',
+    searchQuery: '"Multi-Agent Systems" AI orchestration discourse',
+  },
+  {
+    id: 'model-context-protocol',
+    label: 'Model Context Protocol (MCP)',
+    sphereLabel: 'MCP',
+    cluster: 'agentic-economy',
+    prominence: 'primary',
+    summary:
+      'An open interoperability standard connecting AI agents and foundation models cleanly to external tools, enterprise data stores, and live operational context.',
+    discourseContext:
+      'Widely compared to a universal USB-C port for agentic software, MCP eliminates brittle bespoke integrations across the emerging Agentic Web.',
+    relatedIds: ['tool-calling', 'agentic-web', 'a2a-coordination', 'enterprise-agentic-ai'],
+    relatedPage: 'disruption-patterns',
+    searchQuery: '"Model Context Protocol" MCP AI agents standard',
+  },
+  {
+    id: 'computer-use',
+    label: 'Computer Use',
+    sphereLabel: 'Computer Use',
+    cluster: 'autonomous-systems',
+    summary:
+      'The capability of multimodal AI agents to perceive live screens and operate graphical user interfaces directly through cursor, keyboard, and browser actions.',
+    discourseContext:
+      'Unlocks legacy enterprise and consumer software lacking APIs while raising urgent sandboxing, prompt-injection, and permission challenges.',
+    relatedIds: ['ai-agents', 'perception', 'agentic-workflows', 'agent-reliability'],
+    relatedPage: 'disruption-patterns',
+    searchQuery: '"Computer Use" AI agents GUI automation',
+  },
+  {
+    id: 'reasoning-models',
+    label: 'Reasoning Models',
+    sphereLabel: 'Reasoning Models',
+    cluster: 'mind-philosophy',
+    prominence: 'primary',
+    summary:
+      'Frontier AI systems trained via reinforcement learning to generate structured internal deliberation chains, verify intermediate hypotheses, and solve hard multi-step problems.',
+    discourseContext:
+      'Marked a decisive global inflection point in AGI discourse by demonstrating reliable gains on mathematics, code verification, and scientific planning.',
+    relatedIds: ['test-time-compute', 'cognition', 'agi', 'world-models'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"Reasoning Models" AI AGI deliberation scaling',
+  },
+  {
+    id: 'test-time-compute',
+    label: 'Test-Time Compute',
+    sphereLabel: 'Test-Time Compute',
+    cluster: 'mind-philosophy',
+    summary:
+      'A scaling paradigm that improves problem-solving accuracy by allocating additional compute during inference—enabling search, self-critique, and verification before committing an action.',
+    discourseContext:
+      'Redefines global compute economics by trading latency and token expenditure for higher reliability on high-stakes autonomous decisions.',
+    relatedIds: ['reasoning-models', 'token', 'agent-reliability', 'agi'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"Test-Time Compute" inference scaling AGI AI',
+  },
+  {
+    id: 'agentic-workflows',
+    label: 'Agentic Workflows',
+    sphereLabel: 'Agentic Workflows',
+    cluster: 'agentic-economy',
+    summary:
+      'Iterative, stateful execution architectures combining planning, tool invocation, reflection, and deterministic guardrails to automate end-to-end business processes.',
+    discourseContext:
+      'Forms the practical bridge between single-prompt copilots and fully autonomous Self Driving Organizations.',
+    relatedIds: ['multi-agent-systems', 'tool-calling', 'enterprise-agentic-ai', 'human-in-the-loop'],
+    relatedPage: 'disruption-patterns',
+    searchQuery: '"Agentic Workflows" enterprise AI automation patterns',
+  },
+  {
+    id: 'embodied-ai',
+    label: 'Embodied AI',
+    sphereLabel: 'Embodied AI',
+    cluster: 'autonomous-systems',
+    prominence: 'primary',
+    summary:
+      'AI agents grounded in physical robotics, autonomous vehicles, industrial manipulators, and humanoid platforms capable of perceiving and acting in real-world environments.',
+    discourseContext:
+      'Extends the Self Driving Economy beyond digital knowledge work into logistics, manufacturing, agriculture, and physical infrastructure.',
+    relatedIds: ['world-models', 'perception', 'self-driving-economy', 'ai-agents'],
+    relatedPage: 'sde-what',
+    searchQuery: '"Embodied AI" physical AI robotics agents',
+  },
+  {
+    id: 'world-models',
+    label: 'World Models',
+    sphereLabel: 'World Models',
+    cluster: 'mind-philosophy',
+    summary:
+      'Learned internal simulators of physical, spatial, and causal dynamics that allow an AI agent to predict how environments respond to candidate actions before executing them.',
+    discourseContext:
+      'Considered by many researchers a prerequisite for general physical reasoning, sample-efficient Embodied AI, and robust AGI.',
+    relatedIds: ['embodied-ai', 'perception', 'cognition', 'agi'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"World Models" AI AGI physical simulation reasoning',
+  },
+  {
+    id: 'ai-alignment',
+    label: 'AI Alignment',
+    sphereLabel: 'AI Alignment',
+    cluster: 'governance-frontier',
+    prominence: 'primary',
+    summary:
+      'The technical and normative challenge of steering autonomous agents and AGI systems so their goals, constraints, and edge-case behaviors remain faithful to human intent.',
+    discourseContext:
+      'Connects empirical post-training methods with deeper axiological questions regarding pluralism, oversight, and instrumental convergence.',
+    relatedIds: ['ai-safety', 'axiology', 'mechanistic-interpretability', 'agi'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"AI Alignment" AGI safety agentic systems debate',
+  },
+  {
+    id: 'human-in-the-loop',
+    label: 'Human-in-the-Loop',
+    sphereLabel: 'Human-in-the-Loop',
+    cluster: 'human-hybrid',
+    summary:
+      'An operational governance pattern inserting explicit human review, approval, or override checkpoints into high-consequence autonomous agent workflows.',
+    discourseContext:
+      'Core design primitive of Hybrid Organizations—balancing agent velocity against fiduciary accountability and automation-bias safeguards.',
+    relatedIds: ['hybrid-organization', 'agent-human-collaboration', 'agent-reliability', 'compliance'],
+    relatedPage: 'sde-what',
+    searchQuery: '"Human-in-the-Loop" AI agents oversight enterprise',
+  },
+  {
+    id: 'agent-memory',
+    label: 'Agent Memory',
+    sphereLabel: 'Agent Memory',
+    cluster: 'mind-philosophy',
+    summary:
+      'Structured short-term working context and long-term episodic, semantic, and procedural storage enabling AI agents to personalize, audit history, and improve across sessions.',
+    discourseContext:
+      'Transforms stateless models into durable institutional actors while introducing new privacy, forgetting, and memory-poisoning security surfaces.',
+    relatedIds: ['cognition', 'ai-agents', 'agent-reliability', 'semantic-web'],
+    relatedPage: 'sde-what',
+    searchQuery: '"Agent Memory" persistent AI agents architecture',
+  },
+  {
+    id: 'tool-calling',
+    label: 'Tool Calling',
+    sphereLabel: 'Tool Calling',
+    cluster: 'agentic-economy',
+    summary:
+      'The structured mechanism by which language models emit typed invocations to external APIs, databases, code sandboxes, and payment systems to effect real-world change.',
+    discourseContext:
+      'Represents the foundational primitive turning generative text models into action-capable software agents.',
+    relatedIds: ['model-context-protocol', 'agentic-workflows', 'ai-agents', 'agentic-web'],
+    relatedPage: 'disruption-patterns',
+    searchQuery: '"Tool Calling" function calling AI agents',
+  },
+  {
+    id: 'sovereign-ai',
+    label: 'Sovereign AI',
+    sphereLabel: 'Sovereign AI',
+    cluster: 'governance-frontier',
+    prominence: 'primary',
+    summary:
+      'National and regional initiatives to cultivate domestic compute infrastructure, indigenous foundation models, local linguistic data, and autonomous regulatory capacity.',
+    discourseContext:
+      'Central to global geopolitics as nations treat frontier AI capacity and agentic infrastructure as strategic public utilities.',
+    relatedIds: ['compute-governance', 'global-ai-governance', 'governance', 'self-driving-society'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"Sovereign AI" global geopolitics national AI infrastructure',
+  },
+  {
+    id: 'compute-governance',
+    label: 'Compute Governance',
+    sphereLabel: 'Compute Governance',
+    cluster: 'governance-frontier',
+    summary:
+      'Policy and technical frameworks using physical compute clusters, chip supply chains, and training-run thresholds as verifiable levers for frontier AI oversight.',
+    discourseContext:
+      'Debated globally as a tractable regulatory choke point for monitoring AGI development while balancing open-weight research access.',
+    relatedIds: ['global-ai-governance', 'sovereign-ai', 'ai-safety', 'agi'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"Compute Governance" AGI policy global AI regulation',
+  },
+  {
+    id: 'mechanistic-interpretability',
+    label: 'Mechanistic Interpretability',
+    sphereLabel: 'Interpretability',
+    cluster: 'governance-frontier',
+    summary:
+      'The scientific effort to reverse-engineer neural network weights into human-understandable features and circuits in order to audit how models reason internally.',
+    discourseContext:
+      'Viewed as an essential diagnostic microscope for verifying alignment, detecting hidden objectives, and certifying frontier AGI systems.',
+    relatedIds: ['ai-alignment', 'ai-safety', 'cognition', 'agent-reliability'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"Mechanistic Interpretability" AI safety AGI circuits',
+  },
+  {
+    id: 'agent-identity',
+    label: 'Agent Identity & Trust',
+    sphereLabel: 'Agent Identity',
+    cluster: 'governance-frontier',
+    summary:
+      'Cryptographic credentials, delegated authorization chains, and portable reputation proofs verifying who an AI agent represents and what actions it is permitted to execute.',
+    discourseContext:
+      'Indispensable plumbing for Agentic Commerce and A2A Coordination, distinguishing legitimate delegated agents from unauthorized bots.',
+    relatedIds: ['a2a-coordination', 'agentic-commerce', 'agent-reliability', 'compliance'],
+    relatedPage: 'reliability-index',
+    searchQuery: '"Agent Identity" cryptographic trust AI agents authentication',
+  },
+  {
+    id: 'universal-basic-compute',
+    label: 'Universal Basic Compute',
+    sphereLabel: 'Basic Compute',
+    cluster: 'human-hybrid',
+    summary:
+      'An emerging socioeconomic proposal to distribute baseline access to AI inference and agentic productivity capacity broadly across citizens as automation expands.',
+    discourseContext:
+      'Extends classic Universal Basic Income debates into the Self Driving Economy by treating intelligence throughput as a foundational civic endowment.',
+    relatedIds: ['self-driving-economy', 'self-driving-society', 'hybrid-economy', 'token'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"Universal Basic Compute" AGI economic distribution debate',
+  },
+  {
+    id: 'global-ai-governance',
+    label: 'Global AI Governance',
+    sphereLabel: 'Global AI Governance',
+    cluster: 'governance-frontier',
+    prominence: 'primary',
+    summary:
+      'Multilateral treaties, international AI safety institutes, shared incident registries, and cross-border standards coordinating frontier AGI risks and equitable global diffusion.',
+    discourseContext:
+      'Reflects global consensus that autonomous agents and frontier AGI transcend national borders, requiring interoperable safety and accountability norms.',
+    relatedIds: ['governance', 'compute-governance', 'sovereign-ai', 'ai-safety'],
+    relatedPage: 'grand-convergence',
+    searchQuery: '"Global AI Governance" international AGI treaties safety institutes',
   },
 ];
 
