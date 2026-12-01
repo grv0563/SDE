@@ -1,108 +1,205 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Footer } from './components/Footer';
-import { Navbar } from './components/Navbar';
+import { Header } from './components/Header';
 import { AboutPage } from './components/pages/AboutPage';
 import { ContactPage } from './components/pages/ContactPage';
-import { DisruptionPatternsPage } from './components/pages/DisruptionPatternsPage';
-import { GrandConvergencePage } from './components/pages/GrandConvergencePage';
+import { DisruptionConvergencePage } from './components/pages/DisruptionConvergencePage';
 import { HomePage } from './components/pages/HomePage';
+import { PillarEssayPage } from './components/pages/PillarEssayPage';
 import { ReliabilityIndexPage } from './components/pages/ReliabilityIndexPage';
 import { SdeWhatPage } from './components/pages/SdeWhatPage';
 import { TheoryPage } from './components/pages/TheoryPage';
-import { PAGE_LABELS } from './data/keywords';
+import { LEGACY_PAGE_TO_PATH, getRouteMeta } from './routes/manifest';
 import type { PageId } from './types/discourse';
 
-const VALID_PAGES: PageId[] = [
-  'home',
-  'sde-what',
-  'disruption-patterns',
-  'grand-convergence',
-  'theory',
-  'reliability-index',
-  'about',
-  'contact',
-];
-
-function getPageFromLocation(): PageId {
-  const path = window.location.pathname.replace(/^\/+|\/+$/g, '') as PageId;
-  if (!path) return 'home';
-  return VALID_PAGES.includes(path) ? path : 'home';
+function TheoryRouteView({
+  onInspectAtlasConcept,
+}: {
+  onInspectAtlasConcept: (keywordId: string) => void;
+}) {
+  const [searchParams] = useSearchParams();
+  const nodeParam = searchParams.get('node');
+  return (
+    <TheoryPage
+      key={nodeParam ?? 'default'}
+      initialNodeId={nodeParam}
+      onInspectAtlasConcept={onInspectAtlasConcept}
+    />
+  );
 }
 
 export function App() {
-  const [activePage, setActivePage] = useState<PageId>(() => getPageFromLocation());
+  const location = useLocation();
+  const routerNavigate = useNavigate();
   const [selectedKeywordId, setSelectedKeywordId] = useState<string | null>(null);
 
+  // Synchronize document title & scroll to top on pathname change
   useEffect(() => {
-    const handlePopState = () => {
-      setActivePage(getPageFromLocation());
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  useEffect(() => {
+    const meta = getRouteMeta(location.pathname);
     document.title =
-      activePage === 'home'
-        ? 'Self Driving Economy — Autonomous & Hybrid Agentic Discourse'
-        : `${PAGE_LABELS[activePage]} — Self Driving Economy`;
-  }, [activePage]);
+      meta.path === '/'
+        ? meta.title
+        : `${meta.title} — Self Driving Economy`;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
 
-  const navigate = useCallback((page: PageId) => {
-    setActivePage(page);
-    const targetPath = page === 'home' ? '/' : `/${page}`;
-    if (window.location.pathname !== targetPath) {
-      window.history.pushState({ page }, '', targetPath);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const navigateLegacyPage = useCallback(
+    (page: PageId) => {
+      const targetPath = LEGACY_PAGE_TO_PATH[page] ?? '/';
+      routerNavigate(targetPath);
+    },
+    [routerNavigate],
+  );
 
   const inspectConceptOnSphere = useCallback(
     (keywordId: string) => {
       setSelectedKeywordId(keywordId);
-      navigate('home');
+      routerNavigate('/');
     },
-    [navigate],
+    [routerNavigate],
   );
 
   return (
     <div className="flex min-h-svh flex-col bg-canvas text-ink">
-      <Navbar activePage={activePage} onNavigate={navigate} />
+      <Header />
 
       <main className="flex-1">
-        {activePage === 'home' && (
-          <HomePage
-            selectedKeywordId={selectedKeywordId}
-            onSelectKeyword={setSelectedKeywordId}
-            onNavigate={navigate}
+        <Routes>
+          {/* Pillar 1: Home */}
+          <Route
+            path="/"
+            element={
+              <HomePage
+                selectedKeywordId={selectedKeywordId}
+                onSelectKeyword={setSelectedKeywordId}
+                onNavigate={navigateLegacyPage}
+              />
+            }
           />
-        )}
-        {activePage === 'sde-what' && (
-          <SdeWhatPage onNavigate={navigate} onInspectConcept={inspectConceptOnSphere} />
-        )}
-        {activePage === 'disruption-patterns' && (
-          <DisruptionPatternsPage
-            onNavigate={navigate}
-            onInspectConcept={inspectConceptOnSphere}
+
+          {/* Pillar 2: The Thesis (SDE) */}
+          <Route
+            path="/thesis"
+            element={
+              <SdeWhatPage
+                onNavigate={navigateLegacyPage}
+                onInspectConcept={inspectConceptOnSphere}
+              />
+            }
           />
-        )}
-        {activePage === 'grand-convergence' && (
-          <GrandConvergencePage
-            onNavigate={navigate}
-            onInspectConcept={inspectConceptOnSphere}
+
+          {/* Pillar 3: Disruption and Convergence + Limits Sub-Pages */}
+          <Route
+            path="/disruption-convergence"
+            element={<DisruptionConvergencePage onInspectConcept={inspectConceptOnSphere} />}
           />
-        )}
-        {activePage === 'theory' && (
-          <TheoryPage onInspectAtlasConcept={inspectConceptOnSphere} />
-        )}
-        {activePage === 'reliability-index' && (
-          <ReliabilityIndexPage onInspectConcept={inspectConceptOnSphere} />
-        )}
-        {activePage === 'about' && <AboutPage onNavigate={navigate} />}
-        {activePage === 'contact' && <ContactPage />}
+          <Route
+            path="/disruption-convergence/limits-of-information-processing"
+            element={
+              <PillarEssayPage
+                routePath="/disruption-convergence/limits-of-information-processing"
+                onInspectAtlasConcept={inspectConceptOnSphere}
+              />
+            }
+          />
+          <Route
+            path="/disruption-convergence/limits-of-computation"
+            element={
+              <PillarEssayPage
+                routePath="/disruption-convergence/limits-of-computation"
+                onInspectAtlasConcept={inspectConceptOnSphere}
+              />
+            }
+          />
+
+          {/* Pillar 4: Theory: Scholarship Traditions & Thought of Intelligence */}
+          <Route
+            path="/theory"
+            element={<TheoryRouteView onInspectAtlasConcept={inspectConceptOnSphere} />}
+          />
+
+          {/* Pillar 5: Future and Progress + Nested Growth vs Progress Sub-Pages */}
+          <Route
+            path="/future-progress"
+            element={
+              <PillarEssayPage
+                routePath="/future-progress"
+                onInspectAtlasConcept={inspectConceptOnSphere}
+              />
+            }
+          />
+          <Route
+            path="/future-progress/progress-ultimatum"
+            element={
+              <PillarEssayPage
+                routePath="/future-progress/progress-ultimatum"
+                onInspectAtlasConcept={inspectConceptOnSphere}
+              />
+            }
+          />
+          <Route
+            path="/future-progress/growth-vs-progress"
+            element={
+              <PillarEssayPage
+                routePath="/future-progress/growth-vs-progress"
+                onInspectAtlasConcept={inspectConceptOnSphere}
+              />
+            }
+          />
+          <Route
+            path="/future-progress/growth-vs-progress/necessary-or-optional"
+            element={
+              <PillarEssayPage
+                routePath="/future-progress/growth-vs-progress/necessary-or-optional"
+                onInspectAtlasConcept={inspectConceptOnSphere}
+              />
+            }
+          />
+          <Route
+            path="/future-progress/growth-vs-progress/alternatives"
+            element={
+              <PillarEssayPage
+                routePath="/future-progress/growth-vs-progress/alternatives"
+                onInspectAtlasConcept={inspectConceptOnSphere}
+              />
+            }
+          />
+          <Route
+            path="/future-progress/growth-vs-progress/end-or-means"
+            element={
+              <PillarEssayPage
+                routePath="/future-progress/growth-vs-progress/end-or-means"
+                onInspectAtlasConcept={inspectConceptOnSphere}
+              />
+            }
+          />
+
+          {/* Pillar 7: About & Supporting Utility Pages */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route
+            path="/reliability-index"
+            element={<ReliabilityIndexPage onInspectConcept={inspectConceptOnSphere} />}
+          />
+
+          {/* Seamless Redirects from Legacy Route Slugs */}
+          <Route path="/sde-what" element={<Navigate to="/thesis" replace />} />
+          <Route
+            path="/disruption-patterns"
+            element={<Navigate to="/disruption-convergence" replace />}
+          />
+          <Route
+            path="/grand-convergence"
+            element={<Navigate to="/disruption-convergence" replace />}
+          />
+
+          {/* Fallback to Home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
 
-      <Footer onNavigate={navigate} />
+      <Footer />
     </div>
   );
 }

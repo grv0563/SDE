@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GitBranch, Pause, Play, RotateCcw, Search, X } from 'lucide-react';
 import {
+  SUB_THEORY_MAP,
   THEORY_EDGES,
   THEORY_NODES,
   THEORY_NODE_MAP,
@@ -13,7 +14,9 @@ import {
 interface TheorySphereProps {
   activeFilter: TheoryFilterId;
   selectedId: string | null;
+  activeSubTheoryId?: string | null;
   onSelectNode: (id: string | null) => void;
+  onClearSubTheory?: () => void;
 }
 
 interface TheorySpherePoint {
@@ -189,7 +192,13 @@ function matchesTheoryFilter(node: TheoryNode, filter: TheoryFilterId): boolean 
   return Boolean(node.isActiveInferenceStack);
 }
 
-export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheorySphereProps) {
+export function TheorySphere({
+  activeFilter,
+  selectedId,
+  activeSubTheoryId = null,
+  onSelectNode,
+  onClearSubTheory,
+}: TheorySphereProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const nodeRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const edgeRefs = useRef<Record<string, SVGPathElement | null>>({});
@@ -212,11 +221,17 @@ export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheoryS
     return map;
   }, [basePoints]);
 
-  const activeFocusId = hoveredId ?? selectedId;
+  const activeSubTheory = activeSubTheoryId ? (SUB_THEORY_MAP[activeSubTheoryId] ?? null) : null;
+  const subTheoryModeActive = Boolean(activeSubTheory) && !hoveredId;
+
+  const activeFocusId = hoveredId ?? (activeSubTheory ? activeSubTheory.traditionId : selectedId);
   const activeConnectedSet = useMemo(() => {
     if (!activeFocusId) return new Set<string>();
+    if (subTheoryModeActive && activeSubTheory) {
+      return new Set<string>([activeSubTheory.traditionId, ...activeSubTheory.linkedPhenomena]);
+    }
     return new Set<string>([activeFocusId, ...getConnectedNodeIds(activeFocusId)]);
-  }, [activeFocusId]);
+  }, [activeFocusId, subTheoryModeActive, activeSubTheory]);
 
   const stateRef = useRef({
     rotX: -0.14,
@@ -235,6 +250,7 @@ export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheoryS
     hoveredId: null as string | null,
     selectedId: null as string | null,
     activeFocusId: null as string | null,
+    subTheoryModeActive: false,
     activeFilter: 'all' as TheoryFilterId,
     showRelationalLinks: true,
     isPaused: false,
@@ -245,8 +261,9 @@ export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheoryS
   useEffect(() => {
     stateRef.current.hoveredId = hoveredId;
     stateRef.current.activeFocusId = activeFocusId;
+    stateRef.current.subTheoryModeActive = subTheoryModeActive;
     stateRef.current.connectedSet = activeConnectedSet;
-  }, [hoveredId, activeFocusId, activeConnectedSet]);
+  }, [hoveredId, activeFocusId, subTheoryModeActive, activeConnectedSet]);
 
   useEffect(() => {
     stateRef.current.activeFilter = activeFilter;
@@ -459,7 +476,12 @@ export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheoryS
         if (!pA || !pB) continue;
 
         const touchesFocus =
-          Boolean(focusId) && (edge.source === focusId || edge.target === focusId);
+          Boolean(focusId) &&
+          (edge.source === focusId || edge.target === focusId) &&
+          (!s.subTheoryModeActive ||
+            (edge.kind === 'relational' &&
+              s.connectedSet.has(edge.source) &&
+              s.connectedSet.has(edge.target)));
 
         if (edge.kind === 'parent-child') {
           // Subtle outward arc hugging the outer shell between Neuroscience and its sub-frameworks
@@ -558,6 +580,7 @@ export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheoryS
   }, []);
 
   const handleResetView = useCallback(() => {
+    onClearSubTheory?.();
     onSelectNode(null);
     setHoveredId(null);
     setIsPaused(false);
@@ -565,7 +588,7 @@ export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheoryS
     stateRef.current.targetRotY = -0.35;
     stateRef.current.velX = 0;
     stateRef.current.velY = 0.0018;
-  }, [onSelectNode]);
+  }, [onClearSubTheory, onSelectNode]);
 
   const handleNodeClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -595,11 +618,16 @@ export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheoryS
   }, [activeFilter, indexQuery]);
 
   const activeInspectorNode = activeFocusId ? THEORY_NODE_MAP[activeFocusId] ?? null : null;
-  const activeInspectorConnected = activeInspectorNode
-    ? getConnectedNodeIds(activeInspectorNode.id)
-        .map((id) => THEORY_NODE_MAP[id])
-        .filter((n): n is TheoryNode => Boolean(n))
-    : [];
+  const activeInspectorConnected =
+    subTheoryModeActive && activeSubTheory
+      ? activeSubTheory.linkedPhenomena
+          .map((id) => THEORY_NODE_MAP[id])
+          .filter((n): n is TheoryNode => Boolean(n))
+      : activeInspectorNode
+        ? getConnectedNodeIds(activeInspectorNode.id)
+            .map((id) => THEORY_NODE_MAP[id])
+            .filter((n): n is TheoryNode => Boolean(n))
+        : [];
 
   return (
     <div className="flex flex-col">
@@ -782,65 +810,121 @@ export function TheorySphere({ activeFilter, selectedId, onSelectNode }: TheoryS
           );
         })}
 
-        {/* Compact Floating Graph Inspector Overlay (when hovering or selecting a node) */}
+        {/* Compact Floating Graph Inspector Overlay (when hovering/selecting a node or sub-theory) */}
         {activeInspectorNode && !indexOpen && (
           <div
             onPointerDown={(e) => e.stopPropagation()}
             className="absolute bottom-4 left-4 right-4 z-95 max-w-md rounded-lg border border-hairline bg-surface/96 p-4 shadow-sm backdrop-blur-sm sm:right-auto"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] text-ink-muted">
-                  <span className="font-medium text-lapis">
-                    {activeInspectorNode.type === 'tradition'
-                      ? 'Disciplinary Tradition'
-                      : 'Psychological Phenomenon'}
-                  </span>
-                  {activeInspectorNode.parentId && THEORY_NODE_MAP[activeInspectorNode.parentId] && (
-                    <>
+            {subTheoryModeActive && activeSubTheory ? (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] text-ink-muted">
+                      <span className="font-medium text-lapis">
+                        {activeSubTheory.traditionLabel}
+                      </span>
                       <span aria-hidden="true"> · </span>
-                      <span>Parent: {THEORY_NODE_MAP[activeInspectorNode.parentId].label}</span>
-                    </>
-                  )}
-                </p>
-                <h3 className="mt-1 font-serif text-lg font-medium leading-snug text-ink">
-                  {activeInspectorNode.label}
-                </h3>
-              </div>
-              {selectedId === activeInspectorNode.id && (
-                <button
-                  type="button"
-                  onClick={() => onSelectNode(null)}
-                  aria-label="Clear active selection"
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-surface-subtle hover:text-ink"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
-              {activeInspectorNode.brief}
-            </p>
-
-            {activeInspectorConnected.length > 0 && (
-              <div className="mt-3 border-t border-hairline pt-2.5">
-                <p className="mb-1.5 text-[11px] text-ink-muted">
-                  Connected Concepts ({activeInspectorConnected.length})
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeInspectorConnected.map((conn) => (
-                    <button
-                      key={conn.id}
-                      type="button"
-                      onClick={() => onSelectNode(conn.id)}
-                      className="rounded border border-hairline bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink transition-colors hover:border-lapis hover:text-lapis"
-                    >
-                      {conn.sphereLabel}
-                    </button>
-                  ))}
+                      <span className="font-mono tabular-nums">[{activeSubTheory.period}]</span>
+                    </p>
+                    <h3 className="mt-1 font-serif text-lg font-medium leading-snug text-ink">
+                      {activeSubTheory.name}
+                    </h3>
+                    <p className="mt-0.5 text-[11px] font-medium text-ink-secondary">
+                      {activeSubTheory.theorists.join(', ')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => (onClearSubTheory ? onClearSubTheory() : onSelectNode(null))}
+                    aria-label="Clear sub-theory highlight"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-              </div>
+
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                  {activeSubTheory.contribution}
+                </p>
+
+                {activeInspectorConnected.length > 0 && (
+                  <div className="mt-3 border-t border-hairline pt-2.5">
+                    <p className="mb-1.5 text-[11px] text-ink-muted">
+                      Isolated Linked Phenomena ({activeInspectorConnected.length})
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeInspectorConnected.map((conn) => (
+                        <button
+                          key={conn.id}
+                          type="button"
+                          onClick={() => onSelectNode(conn.id)}
+                          className="rounded border border-lapis/30 bg-lapis-soft px-2 py-0.5 text-[11px] font-medium text-lapis transition-colors hover:border-lapis hover:bg-lapis hover:text-white"
+                        >
+                          {conn.sphereLabel}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] text-ink-muted">
+                      <span className="font-medium text-lapis">
+                        {activeInspectorNode.type === 'tradition'
+                          ? 'Disciplinary Tradition'
+                          : 'Psychological Phenomenon'}
+                      </span>
+                      {activeInspectorNode.parentId && THEORY_NODE_MAP[activeInspectorNode.parentId] && (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <span>Parent: {THEORY_NODE_MAP[activeInspectorNode.parentId].label}</span>
+                        </>
+                      )}
+                    </p>
+                    <h3 className="mt-1 font-serif text-lg font-medium leading-snug text-ink">
+                      {activeInspectorNode.label}
+                    </h3>
+                  </div>
+                  {selectedId === activeInspectorNode.id && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectNode(null)}
+                      aria-label="Clear active selection"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                  {activeInspectorNode.brief}
+                </p>
+
+                {activeInspectorConnected.length > 0 && (
+                  <div className="mt-3 border-t border-hairline pt-2.5">
+                    <p className="mb-1.5 text-[11px] text-ink-muted">
+                      Connected Concepts ({activeInspectorConnected.length})
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeInspectorConnected.map((conn) => (
+                        <button
+                          key={conn.id}
+                          type="button"
+                          onClick={() => onSelectNode(conn.id)}
+                          className="rounded border border-hairline bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink transition-colors hover:border-lapis hover:text-lapis"
+                        >
+                          {conn.sphereLabel}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}

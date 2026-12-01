@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { AGENT_TAXONOMY_TIERS, AUTONOMOUS_VS_HYBRID } from '../../data/editorialContent';
 import type { PageId } from '../../types/discourse';
+import { Breadcrumbs } from '../Breadcrumbs';
 
 interface SdeWhatPageProps {
   onNavigate: (page: PageId) => void;
   onInspectConcept: (keywordId: string) => void;
 }
 
-export function SdeWhatPage({ onNavigate, onInspectConcept }: SdeWhatPageProps) {
+export function SdeWhatPage({ onInspectConcept }: SdeWhatPageProps) {
   const [selectedTierId, setSelectedTierId] = useState(AGENT_TAXONOMY_TIERS[0].id);
   const [lens, setLens] = useState<'both' | 'autonomous' | 'hybrid'>('both');
 
@@ -16,18 +18,21 @@ export function SdeWhatPage({ onNavigate, onInspectConcept }: SdeWhatPageProps) 
     AGENT_TAXONOMY_TIERS.find((t) => t.id === selectedTierId) ?? AGENT_TAXONOMY_TIERS[0];
 
   return (
-    <article className="mx-auto max-w-[1320px] px-4 pt-10 sm:px-6 lg:px-8 lg:pt-16">
+    <article className="mx-auto max-w-[1320px] px-4 pt-10 sm:px-6 lg:px-8 lg:pt-14">
+      <Breadcrumbs />
+
       {/* Page Masthead */}
       <header className="max-w-3xl border-b border-hairline pb-10">
         <p className="text-xs text-ink-muted">
-          Monograph 01 <span aria-hidden="true">·</span> Foundational Definition
+          Pillar 02 <span aria-hidden="true">·</span> Foundational Manifesto
         </p>
         <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">
-          SDE: What
+          The Thesis (SDE)
         </h1>
         <p className="mt-4 font-serif text-lg italic leading-relaxed text-ink-secondary sm:text-xl">
-          Defining the Self Driving Economy, Self Driving Organization, and Self Driving Society—and
-          distinguishing full autonomy from durable human–agent hybridism.
+          Defining the Self-Driving Economy, autonomous enterprise architectures, and
+          macro-coordination transitions—distinguishing full autonomy from durable human–agent
+          hybridism.
         </p>
       </header>
 
@@ -254,19 +259,28 @@ export function SdeWhatPage({ onNavigate, onInspectConcept }: SdeWhatPageProps) 
           ))}
         </div>
 
-        {/* Next Monograph Doorway */}
+        {/* Next Pillar Doorway */}
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
           <p className="text-sm text-ink-secondary">
-            Continue to examine how agentic primitives reorganize industries and markets.
+            Continue to examine how agentic primitives reorganize industries—and where physical
+            information and computation ceilings bind scale.
           </p>
-          <button
-            type="button"
-            onClick={() => onNavigate('disruption-patterns')}
-            className="inline-flex items-center gap-2 rounded-lg bg-lapis px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-lapis-hover whitespace-nowrap"
-          >
-            <span>Next: AI Disruption Patterns</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/future-progress"
+              className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-lapis hover:text-lapis whitespace-nowrap"
+            >
+              <span>Future &amp; Progress</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/disruption-convergence"
+              className="inline-flex items-center gap-2 rounded-lg bg-lapis px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-lapis-hover whitespace-nowrap"
+            >
+              <span>Next: Disruption &amp; Convergence</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
     </article>

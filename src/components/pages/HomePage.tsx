@@ -1,6 +1,7 @@
 import { useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { HOME_THESIS } from '../../data/editorialContent';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { EXTERNAL_LINKS, HOME_THESIS } from '../../data/editorialContent';
 import { KEYWORDS } from '../../data/keywords';
 import type { PageId } from '../../types/discourse';
 import { ConceptBriefPanel } from '../ConceptBriefPanel';
@@ -134,6 +135,46 @@ export function HomePage({
                   </button>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-6 border-t border-hairline pt-6">
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">04.</span>
+                <h3 className="font-serif text-lg font-medium text-ink">Future &amp; Progress</h3>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                Interrogating the Progress Ultimatum and whether growth and progress are necessary,
+                replaceable, or intrinsically valuable.
+              </p>
+              <Link
+                to="/future-progress"
+                className="group mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-lapis transition-colors hover:text-lapis-hover"
+              >
+                <span>Explore Future &amp; Progress</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+
+            <div className="mt-6 border-t border-hairline pt-6">
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">05.</span>
+                <h3 className="font-serif text-lg font-medium text-ink">
+                  Agent Reliability Index
+                </h3>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                Empirical execution standards and live agent benchmarks published at{' '}
+                {EXTERNAL_LINKS.reliabilityIndexLabel}.
+              </p>
+              <a
+                href={EXTERNAL_LINKS.reliabilityIndexUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-lapis transition-colors hover:text-lapis-hover"
+              >
+                <span>Visit Agent Reliability Index</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
           </aside>
         </div>

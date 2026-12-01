@@ -2,6 +2,23 @@ export type TheoryNodeType = 'tradition' | 'phenomenon';
 
 export type TheoryFilterId = 'all' | 'tradition' | 'phenomenon' | 'active-inference-stack';
 
+export type TheoryEraId = 'all' | 'classical' | 'cognitive' | 'frontier';
+
+export interface SubTheory {
+  id: string;
+  name: string;
+  year: number;
+  period: string;
+  theorists: string[];
+  contribution: string;
+  linkedPhenomena: string[];
+}
+
+export interface ChronologicalSubTheory extends SubTheory {
+  traditionId: string;
+  traditionLabel: string;
+}
+
 export interface TheoryNode {
   id: string;
   label: string;
@@ -11,6 +28,7 @@ export interface TheoryNode {
   isActiveInferenceStack?: boolean;
   subConcepts?: string[];
   theoristsOrMechanisms: string[];
+  theories?: SubTheory[];
   brief: string;
   links: string[];
   atlasKeywordId?: string;
@@ -31,6 +49,13 @@ export const THEORY_FILTERS: { id: TheoryFilterId; label: string }[] = [
   { id: 'active-inference-stack', label: 'Active Inference Stack' },
 ];
 
+export const THEORY_ERAS: { id: TheoryEraId; label: string; range: [number, number] | null }[] = [
+  { id: 'all', label: 'All Eras', range: null },
+  { id: 'classical', label: 'Classical & Cybernetic (1781–1979)', range: [1781, 1979] },
+  { id: 'cognitive', label: 'Cognitive & Institutional (1980–2005)', range: [1980, 2005] },
+  { id: 'frontier', label: 'Active Inference & Frontier (2006–Present)', range: [2006, 2100] },
+];
+
 const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
   {
     id: 'psychology',
@@ -38,10 +63,52 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
     sphereLabel: 'Psychology',
     subConcepts: ['Behavioral', 'Ecological', 'Developmental', 'Affective Science'],
     theoristsOrMechanisms: [
+      'B.F. Skinner (Operant Conditioning)',
       'James J. Gibson (Ecological Affordances)',
-      'Jean Piaget (Developmental Schemas)',
+      'Albert Bandura (Social Cognitive Theory)',
       'Lisa Feldman Barrett (Constructed Emotion)',
-      'Reinforcement & Behavioral Adaptation',
+    ],
+    theories: [
+      {
+        id: 'operant-conditioning',
+        name: 'Operant & Behavioral Conditioning',
+        year: 1938,
+        period: '1938',
+        theorists: ['B.F. Skinner'],
+        contribution:
+          'Environmental reinforcement schedules shaping policy selection and learning.',
+        linkedPhenomena: ['agency', 'learning'],
+      },
+      {
+        id: 'ecological-psychology',
+        name: 'Ecological Psychology & Affordances',
+        year: 1979,
+        period: '1979',
+        theorists: ['James J. Gibson'],
+        contribution:
+          'Direct perception of action possibilities embedded in the organism-environment niche.',
+        linkedPhenomena: ['agency', 'perception'],
+      },
+      {
+        id: 'social-cognitive-theory',
+        name: 'Social Cognitive Theory & Self-Efficacy',
+        year: 1986,
+        period: '1986',
+        theorists: ['Albert Bandura'],
+        contribution:
+          'Triadic reciprocal determinism linking human agency, observational learning, and self-regulation.',
+        linkedPhenomena: ['agency', 'cognition', 'learning'],
+      },
+      {
+        id: 'constructed-emotion',
+        name: 'Constructed Emotion & Interoception',
+        year: 2017,
+        period: '2017',
+        theorists: ['Lisa Feldman Barrett'],
+        contribution:
+          'Affect and emotion as predictive interoceptive categorization rather than fixed neural modules.',
+        linkedPhenomena: ['perception', 'affect', 'memory'],
+      },
     ],
     brief:
       'Empirical study of mind, behavior, emotion, and individual developmental trajectories across environments.',
@@ -58,10 +125,52 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
       '4E Cognition (Embodied, Embedded, Enacted, Extended)',
     ],
     theoristsOrMechanisms: [
-      'David Marr (Levels of Analysis)',
-      'Francisco Varela & Evan Thompson (Enactivism)',
-      'Andy Clark (Extended Mind)',
-      'Distributed Parallel Representations',
+      'Allen Newell & Herbert A. Simon (Physical Symbol Systems)',
+      'Rumelhart, McClelland & Hinton (Parallel Distributed Processing)',
+      'Varela, Rosch & Thompson (Enactive Cognition)',
+      'Andy Clark & David Chalmers (Extended Mind)',
+    ],
+    theories: [
+      {
+        id: 'physical-symbol-systems',
+        name: 'Physical Symbol System Hypothesis',
+        year: 1976,
+        period: '1976',
+        theorists: ['Allen Newell', 'Herbert A. Simon'],
+        contribution:
+          'Cognition and intelligence as formal symbol manipulation over structured representations.',
+        linkedPhenomena: ['cognition', 'intelligence'],
+      },
+      {
+        id: 'connectionism-pdp',
+        name: 'Parallel Distributed Processing',
+        year: 1986,
+        period: '1986',
+        theorists: ['David Rumelhart', 'James McClelland', 'Geoffrey Hinton'],
+        contribution:
+          'Sub-symbolic learning and memory distributed across weighted neural networks.',
+        linkedPhenomena: ['cognition', 'learning', 'memory'],
+      },
+      {
+        id: 'enactive-cognition',
+        name: 'Enactive & Embodied Cognition',
+        year: 1991,
+        period: '1991',
+        theorists: ['Francisco Varela', 'Eleanor Rosch', 'Evan Thompson'],
+        contribution:
+          'Cognition emerging through dynamic sensorimotor coupling between an autonomous agent and its world.',
+        linkedPhenomena: ['perception', 'cognition'],
+      },
+      {
+        id: 'extended-mind',
+        name: 'Extended Mind Thesis',
+        year: 1998,
+        period: '1998',
+        theorists: ['Andy Clark', 'David Chalmers'],
+        contribution:
+          'Cognitive processes and memory offloading across external artifacts, tools, and environments.',
+        linkedPhenomena: ['cognition', 'memory'],
+      },
     ],
     brief:
       'Interdisciplinary investigation of information processing, mental representations, and embodied intelligence across biological and artificial substrates.',
@@ -75,10 +184,41 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
     isActiveInferenceStack: true,
     subConcepts: ['Systems Neuroscience', 'Computational Neurobiology', 'Neural Correlates'],
     theoristsOrMechanisms: [
-      'Cortical Predictive Hierarchies',
-      'Synaptic Plasticity & Neuromodulation',
-      'Systems & Computational Neurobiology',
-      'Neural Correlates of Consciousness (NCC)',
+      'Donald Hebb (Hebbian Synaptic Plasticity)',
+      'Bernard Baars & Stanislas Dehaene (Global Workspace)',
+      'Antonio Damasio (Somatic Marker Hypothesis)',
+    ],
+    theories: [
+      {
+        id: 'hebbian-plasticity',
+        name: 'Hebbian Synaptic Plasticity',
+        year: 1949,
+        period: '1949',
+        theorists: ['Donald Hebb'],
+        contribution:
+          'Associative learning and memory consolidation via correlated neural firing.',
+        linkedPhenomena: ['learning', 'memory'],
+      },
+      {
+        id: 'global-workspace',
+        name: 'Global Workspace Theory',
+        year: 1988,
+        period: '1988',
+        theorists: ['Bernard Baars', 'Stanislas Dehaene'],
+        contribution:
+          'Conscious access and cognition via cortical broadcasting across specialized modules.',
+        linkedPhenomena: ['cognition', 'sentience'],
+      },
+      {
+        id: 'somatic-marker',
+        name: 'Somatic Marker Hypothesis',
+        year: 1994,
+        period: '1994',
+        theorists: ['Antonio Damasio'],
+        contribution:
+          'Bioregulatory affect and visceral signals guiding rational decision-making and agency.',
+        linkedPhenomena: ['affect', 'cognition'],
+      },
     ],
     brief:
       'Mechanistic study of neural circuits, biophysical signaling, and hierarchical cortical architectures underlying behavior and subjective experience.',
@@ -94,9 +234,36 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
     subConcepts: ['Variational Free Energy', 'Markov Blankets', 'Self-Organization'],
     theoristsOrMechanisms: [
       'Karl Friston (Variational Free Energy)',
-      'Markov Blanket Statistical Boundaries',
-      'Non-Equilibrium Steady States',
-      'Surprise Minimization & Self-Evidencing',
+      'Karl Friston & Jakob Hohwy (Markov Blankets & Self-Evidencing)',
+    ],
+    theories: [
+      {
+        id: 'fep-biological',
+        name: 'Free Energy Principle for Biological Systems',
+        year: 2006,
+        period: '2006–2010',
+        theorists: ['Karl Friston'],
+        contribution:
+          'Variational minimization of free energy (surprise upper bound) as the fundamental imperative of self-organizing systems.',
+        linkedPhenomena: [
+          'agency',
+          'perception',
+          'cognition',
+          'intelligence',
+          'learning',
+          'sentience',
+        ],
+      },
+      {
+        id: 'markov-blankets',
+        name: 'Markov Blankets & Self-Evidencing',
+        year: 2013,
+        period: '2013',
+        theorists: ['Karl Friston', 'Jakob Hohwy'],
+        contribution:
+          'Statistical boundaries separating internal states from external states while preserving system identity.',
+        linkedPhenomena: ['agency', 'governance'],
+      },
     ],
     brief:
       'Variational principle (Friston) stating that self-organizing biological and cognitive systems persist by minimizing variational free energy (an upper bound on sensory surprise).',
@@ -111,10 +278,30 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
     isActiveInferenceStack: true,
     subConcepts: ['Hierarchical Bayesian Brain', 'Precision Weighting', 'Prediction Error'],
     theoristsOrMechanisms: [
-      'Andy Clark (Surfing Uncertainty)',
-      'Jakob Hohwy (The Predictive Mind)',
-      'Rajesh Rao & Dana Ballard (Predictive Coding)',
-      'Precision-Weighted Error Propagation',
+      'Rajesh Rao & Dana Ballard (Hierarchical Predictive Coding)',
+      'Andy Clark & Jakob Hohwy (Precision-Weighted Prediction Error)',
+    ],
+    theories: [
+      {
+        id: 'predictive-coding',
+        name: 'Hierarchical Predictive Coding',
+        year: 1999,
+        period: '1999',
+        theorists: ['Rajesh Rao', 'Dana Ballard'],
+        contribution:
+          'Top-down generative predictions suppressing bottom-up sensory redundancy, passing only prediction errors upward.',
+        linkedPhenomena: ['perception', 'learning', 'memory'],
+      },
+      {
+        id: 'precision-weighting',
+        name: 'Precision-Weighted Prediction Error',
+        year: 2013,
+        period: '2013–2016',
+        theorists: ['Andy Clark', 'Jakob Hohwy'],
+        contribution:
+          'Attention, perception, and affect governed by precision-weighted prediction error minimization.',
+        linkedPhenomena: ['perception', 'cognition', 'affect'],
+      },
     ],
     brief:
       'Hierarchical Bayesian brain framework where top-down generative models continuously predict bottom-up sensory inputs and update on prediction errors.',
@@ -129,10 +316,30 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
     isActiveInferenceStack: true,
     subConcepts: ['Expected Free Energy', 'Epistemic & Pragmatic Value', 'Policy Selection'],
     theoristsOrMechanisms: [
-      'Thomas Parr, Giovanni Pezzulo & Karl Friston',
-      'Expected Free Energy (Epistemic + Pragmatic)',
-      'Generative Policy Planning',
-      'Perception–Action Unification',
+      'Karl Friston, Thomas Parr & Giovanni Pezzulo (Epistemic Foraging)',
+      'Karl Friston, Richard Rosch & Thomas Parr (Deep Temporal Models)',
+    ],
+    theories: [
+      {
+        id: 'epistemic-foraging',
+        name: 'Active Inference & Epistemic Foraging',
+        year: 2015,
+        period: '2015–2017',
+        theorists: ['Karl Friston', 'Thomas Parr', 'Giovanni Pezzulo'],
+        contribution:
+          'Unifying perception and action under Expected Free Energy (balancing pragmatic value and epistemic information gain).',
+        linkedPhenomena: ['agency', 'perception', 'intelligence', 'learning'],
+      },
+      {
+        id: 'deep-temporal-aif',
+        name: 'Deep Temporal Active Inference',
+        year: 2018,
+        period: '2018',
+        theorists: ['Karl Friston', 'Richard Rosch', 'Thomas Parr'],
+        contribution:
+          'Hierarchical generative models spanning nested timescales for planning, governance, and counterfactual agency.',
+        linkedPhenomena: ['agency', 'cognition', 'governance', 'compliance'],
+      },
     ],
     brief:
       'Unifies perception and action under expected free energy minimization—agents either update internal world models to match sensations or act on the world to fulfill predictions.',
@@ -147,10 +354,30 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
     isActiveInferenceStack: true,
     subConcepts: ['Shared Generative Models', 'Cultural Niche Construction', 'Epistemic Trust'],
     theoristsOrMechanisms: [
-      'Maxwell Ramstead & Axel Constant (Cultural Niche Construction)',
-      'Shared Multi-Agent Generative Priors',
-      'Deontic Cues & Norm Internalization',
-      'Collective Epistemic Trust',
+      'Maxwell Ramstead, Axel Constant & Samuel Veissière (Cultural Niche Construction)',
+      'Michael Levin, Karl Friston & Mahault Albarracin (Scale-Free Cognition)',
+    ],
+    theories: [
+      {
+        id: 'cultural-niche-aif',
+        name: 'Thinking Through Other Minds & Cultural Niche Construction',
+        year: 2018,
+        period: '2018–2020',
+        theorists: ['Maxwell Ramstead', 'Axel Constant', 'Samuel Veissière'],
+        contribution:
+          'Shared generative models, deontic cues, and cultural practices coordinating collective compliance and axiology.',
+        linkedPhenomena: ['cognition', 'affect', 'axiology', 'compliance'],
+      },
+      {
+        id: 'collective-aif',
+        name: 'Collective Active Inference & Scale-Free Cognition',
+        year: 2022,
+        period: '2022–2024',
+        theorists: ['Michael Levin', 'Karl Friston', 'Mahault Albarracin'],
+        contribution:
+          'Cognitive light cones and multi-scale alignment across biological and synthetic collectives.',
+        linkedPhenomena: ['agency', 'governance', 'compliance'],
+      },
     ],
     brief:
       'Extends active inference to multi-agent collectives, modeling shared generative models, cultural niche construction, norm internalization, and coordinated epistemic trust.',
@@ -168,10 +395,52 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
       'Closed-Loop Feedback',
     ],
     theoristsOrMechanisms: [
-      'Norbert Wiener (Circular Causal Feedback)',
+      'Norbert Wiener (Control & Communication)',
       'W. Ross Ashby (Law of Requisite Variety)',
-      'William T. Powers (Perceptual Control Theory)',
       'Stafford Beer (Viable System Model)',
+      'William T. Powers (Perceptual Control Theory)',
+    ],
+    theories: [
+      {
+        id: 'cybernetics',
+        name: 'Cybernetics: Control & Communication',
+        year: 1948,
+        period: '1948',
+        theorists: ['Norbert Wiener'],
+        contribution:
+          'Circular causal feedback loops governing goal-directed behavior in animals and machines.',
+        linkedPhenomena: ['agency', 'intelligence', 'learning'],
+      },
+      {
+        id: 'requisite-variety',
+        name: 'Law of Requisite Variety & Homeostasis',
+        year: 1956,
+        period: '1956',
+        theorists: ['W. Ross Ashby'],
+        contribution:
+          'A regulator must possess at least as much internal variety as the disturbances in its environment to maintain stability.',
+        linkedPhenomena: ['governance', 'compliance'],
+      },
+      {
+        id: 'viable-system-model',
+        name: 'Viable System Model',
+        year: 1972,
+        period: '1972',
+        theorists: ['Stafford Beer'],
+        contribution:
+          'Recursive cybernetic architecture for autonomous organizational governance and adaptation.',
+        linkedPhenomena: ['agency', 'governance'],
+      },
+      {
+        id: 'perceptual-control',
+        name: 'Perceptual Control Theory',
+        year: 1973,
+        period: '1973',
+        theorists: ['William T. Powers'],
+        contribution:
+          'Behavior as the control of perception via hierarchical reference signals rather than open-loop stimulus-response.',
+        linkedPhenomena: ['agency', 'perception'],
+      },
     ],
     brief:
       'Mathematical study of circular causal feedback loops, regulatory governance, and goal-directed control in machines, organisms, and organizations.',
@@ -190,10 +459,52 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
       'Value Theory',
     ],
     theoristsOrMechanisms: [
-      'Edmund Husserl & Maurice Merleau-Ponty (Phenomenology)',
-      'Daniel Dennett (Intentional Stance)',
-      'David Chalmers (Hard Problem & Functionalism)',
-      'Thomas Nagel & Value Epistemology',
+      'Immanuel Kant (Transcendental Idealism)',
+      'Franz Brentano & Edmund Husserl (Descriptive Phenomenology)',
+      'Hilary Putnam (Functionalism)',
+      'David Chalmers (Hard Problem & Qualia)',
+    ],
+    theories: [
+      {
+        id: 'transcendental-idealism',
+        name: 'Transcendental Idealism & Synthetic Priors',
+        year: 1781,
+        period: '1781',
+        theorists: ['Immanuel Kant'],
+        contribution:
+          'Structural categories of perception and cognition preceding empirical experience.',
+        linkedPhenomena: ['perception', 'cognition', 'axiology'],
+      },
+      {
+        id: 'descriptive-phenomenology',
+        name: 'Intentionality & Descriptive Phenomenology',
+        year: 1900,
+        period: '1900–1913',
+        theorists: ['Franz Brentano', 'Edmund Husserl'],
+        contribution:
+          'First-person structure of consciousness and the directedness of mental states toward objects.',
+        linkedPhenomena: ['cognition', 'phenomenology'],
+      },
+      {
+        id: 'functionalism',
+        name: 'Multiple Realizability & Functionalism',
+        year: 1967,
+        period: '1967',
+        theorists: ['Hilary Putnam'],
+        contribution:
+          'Mental states defined by causal-functional roles rather than biological substrate, grounding machine intelligence.',
+        linkedPhenomena: ['agency', 'cognition'],
+      },
+      {
+        id: 'hard-problem-qualia',
+        name: 'Hard Problem of Consciousness & Qualia',
+        year: 1995,
+        period: '1995',
+        theorists: ['David Chalmers'],
+        contribution:
+          'Explaining phenomenal sentience and subjective experience beyond functional cognitive mechanisms.',
+        linkedPhenomena: ['phenomenology', 'sentience'],
+      },
     ],
     brief:
       'Foundational inquiry into consciousness, intentionality, qualia, normative value structures, and the ontological status of mind.',
@@ -206,10 +517,52 @@ const RAW_TRADITIONS: Omit<TheoryNode, 'type'>[] = [
     sphereLabel: 'Social Sciences',
     subConcepts: ['Institutional Economics', 'Sociology', 'Game Theory', 'Cultural Evolution'],
     theoristsOrMechanisms: [
-      'Elinor Ostrom (Polycentric Institutional Governance)',
-      'Ronald Coase & Douglass North (Institutional Economics)',
-      'Mechanism Design & Evolutionary Game Theory',
-      'Distributed Human–Agent Coordination',
+      'Ronald Coase & Douglass North (Transaction Cost Economics)',
+      'Herbert A. Simon (Bounded Rationality)',
+      'Leonid Hurwicz & Noam Nisan (Mechanism Design)',
+      'Elinor Ostrom (Polycentric Governance)',
+    ],
+    theories: [
+      {
+        id: 'transaction-cost-institutions',
+        name: 'Institutions & Transaction Cost Economics',
+        year: 1937,
+        period: '1937 / 1990',
+        theorists: ['Ronald Coase', 'Douglass North'],
+        contribution:
+          'Formal rules and informal norms structuring human exchange, institutional memory, and compliance.',
+        linkedPhenomena: ['memory', 'governance', 'compliance'],
+      },
+      {
+        id: 'bounded-rationality',
+        name: 'Bounded Rationality & Satisficing',
+        year: 1955,
+        period: '1955',
+        theorists: ['Herbert A. Simon'],
+        contribution:
+          'Decision-making and organizational governance under cognitive, informational, and computational limits.',
+        linkedPhenomena: ['agency', 'governance'],
+      },
+      {
+        id: 'mechanism-design',
+        name: 'Mechanism Design & Algorithmic Game Theory',
+        year: 1973,
+        period: '1973 / 2007',
+        theorists: ['Leonid Hurwicz', 'Noam Nisan'],
+        contribution:
+          'Engineering incentive-compatible rules so self-interested agents converge on socially optimal outcomes.',
+        linkedPhenomena: ['axiology', 'governance', 'compliance'],
+      },
+      {
+        id: 'polycentric-governance',
+        name: 'Governing the Commons (Polycentric Governance)',
+        year: 1990,
+        period: '1990',
+        theorists: ['Elinor Ostrom'],
+        contribution:
+          'Self-governing institutional design principles enabling cooperative compliance without centralized coercion.',
+        linkedPhenomena: ['agency', 'axiology', 'governance', 'compliance'],
+      },
     ],
     brief:
       'Macro-scale analysis of collective coordination, institutional rules, incentive architectures, normative compliance, and distributed human-agent systems.',
@@ -441,6 +794,23 @@ export const THEORY_NODES: TheoryNode[] = [...THEORY_TRADITIONS, ...THEORY_PHENO
 export const THEORY_NODE_MAP: Record<string, TheoryNode> = Object.fromEntries(
   THEORY_NODES.map((node) => [node.id, node]),
 );
+
+// Flatten all 31 historical sub-theories sorted ascending by primary formulation year (1781 -> 2024)
+export const ALL_SUB_THEORIES: ChronologicalSubTheory[] = THEORY_TRADITIONS.flatMap((trad) =>
+  (trad.theories ?? []).map((theory) => ({
+    ...theory,
+    traditionId: trad.id,
+    traditionLabel: trad.label,
+  })),
+).sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
+
+export const SUB_THEORY_MAP: Record<string, ChronologicalSubTheory> = Object.fromEntries(
+  ALL_SUB_THEORIES.map((item) => [item.id, item]),
+);
+
+export function getSubTheoriesForPhenomenon(phenomenonId: string): ChronologicalSubTheory[] {
+  return ALL_SUB_THEORIES.filter((t) => t.linkedPhenomena.includes(phenomenonId));
+}
 
 // Deduplicated undirected relational edges + parent-child edges
 export const THEORY_EDGES: TheoryEdge[] = (() => {

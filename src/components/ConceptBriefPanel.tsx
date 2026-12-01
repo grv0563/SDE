@@ -3,10 +3,10 @@ import {
   CLUSTER_LABELS,
   KEYWORDS,
   LAYER_METADATA,
-  PAGE_LABELS,
   STARTER_KEYWORD_IDS,
   getGoogleResearchUrl,
 } from '../data/keywords';
+import { LEGACY_PAGE_TO_LABEL } from '../routes/manifest';
 import type { KeywordNode, PageId, RadialLayer } from '../types/discourse';
 
 interface ConceptBriefPanelProps {
@@ -223,7 +223,7 @@ export function ConceptBriefPanel({
           onClick={() => onNavigate(selectedKeyword.relatedPage)}
           className="inline-flex items-center justify-center gap-2 rounded-lg border border-hairline bg-canvas px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-hairline-strong hover:bg-surface-subtle whitespace-nowrap"
         >
-          <span>Read in {PAGE_LABELS[selectedKeyword.relatedPage]}</span>
+          <span>Read in {LEGACY_PAGE_TO_LABEL[selectedKeyword.relatedPage]}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>

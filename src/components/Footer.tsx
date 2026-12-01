@@ -1,113 +1,150 @@
 import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { EXTERNAL_LINKS } from '../data/editorialContent';
-import type { PageId } from '../types/discourse';
 
-interface FooterProps {
-  onNavigate: (page: PageId) => void;
-}
-
-export function Footer({ onNavigate }: FooterProps) {
-  const handleInternalClick = (event: React.MouseEvent<HTMLAnchorElement>, page: PageId) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-      return;
-    }
-    event.preventDefault();
-    onNavigate(page);
-  };
-
+export function Footer() {
   return (
     <footer className="mt-24 border-t border-hairline bg-surface">
-      <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Brand & Registration */}
-          <div className="md:col-span-5">
-            <a
-              href="/"
-              onClick={(e) => handleInternalClick(e, 'home')}
-              className="font-serif text-lg font-medium text-ink hover:text-lapis"
+      <div className="mx-auto max-w-[1380px] px-4 py-14 sm:px-6 lg:px-8">
+        {/* Top Masthead Row */}
+        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-hairline pb-8 lg:flex-row lg:items-end">
+          <div>
+            <Link
+              to="/"
+              className="font-serif text-xl font-medium text-ink transition-colors hover:text-lapis"
             >
               Self Driving Economy
-            </a>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-secondary">
-              An editorial inquiry and spatial lexicon documenting the passage toward autonomous and
-              human–agent hybrid economies, organizations, and societies.
+            </Link>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-secondary">
+              An independent editorial publication, interactive conceptual lexicon, and theoretical
+              atlas documenting the transition toward autonomous and hybrid AI economies.
             </p>
           </div>
+          <a
+            href={EXTERNAL_LINKS.reliabilityIndexUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 self-start rounded-md border border-[#e5e5e0] bg-canvas px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-lapis hover:text-lapis whitespace-nowrap shrink-0 lg:self-end"
+          >
+            <span>Empirical Benchmarks: {EXTERNAL_LINKS.reliabilityIndexLabel}</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-lapis" aria-hidden="true" />
+          </a>
+        </div>
 
-          {/* Core Monographs */}
-          <div className="md:col-span-4">
-            <p className="text-xs font-medium text-ink-muted">Monographs</p>
-            <ul className="mt-3 space-y-2.5 text-sm">
+        {/* 4 Organized Pillar Columns Mirroring the 7-Pillar Sitemap */}
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Column 1: Core Thesis */}
+          <div>
+            <p className="text-xs font-medium text-ink-muted">Core Thesis</p>
+            <ul className="mt-3.5 space-y-2.5 text-sm">
               <li>
-                <a
-                  href="/sde-what"
-                  onClick={(e) => handleInternalClick(e, 'sde-what')}
-                  className="text-ink-secondary transition-colors hover:text-ink"
-                >
-                  SDE: What
-                </a>
+                <Link to="/" className="text-ink-secondary transition-colors hover:text-ink">
+                  Home &amp; 100-Concept Atlas
+                </Link>
               </li>
               <li>
-                <a
-                  href="/disruption-patterns"
-                  onClick={(e) => handleInternalClick(e, 'disruption-patterns')}
-                  className="text-ink-secondary transition-colors hover:text-ink"
-                >
-                  AI Disruption Patterns
-                </a>
+                <Link to="/thesis" className="text-ink-secondary transition-colors hover:text-ink">
+                  The Thesis (SDE)
+                </Link>
               </li>
               <li>
-                <a
-                  href="/grand-convergence"
-                  onClick={(e) => handleInternalClick(e, 'grand-convergence')}
-                  className="text-ink-secondary transition-colors hover:text-ink"
-                >
-                  Grand Convergence
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/theory"
-                  onClick={(e) => handleInternalClick(e, 'theory')}
-                  className="text-ink-secondary transition-colors hover:text-ink"
-                >
-                  Theory &amp; Scholarship
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/reliability-index"
-                  onClick={(e) => handleInternalClick(e, 'reliability-index')}
-                  className="text-ink-secondary transition-colors hover:text-ink"
-                >
-                  Agent Reliability Index
-                </a>
+                <Link to="/theory" className="text-ink-secondary transition-colors hover:text-ink">
+                  Theory: Scholarship &amp; Intelligence
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Institution & External */}
-          <div className="md:col-span-3">
-            <p className="text-xs font-medium text-ink-muted">Publication</p>
-            <ul className="mt-3 space-y-2.5 text-sm">
+          {/* Column 2: Foundations & Limits */}
+          <div>
+            <p className="text-xs font-medium text-ink-muted">Foundations &amp; Limits</p>
+            <ul className="mt-3.5 space-y-2.5 text-sm">
               <li>
-                <a
-                  href="/about"
-                  onClick={(e) => handleInternalClick(e, 'about')}
+                <Link
+                  to="/disruption-convergence"
                   className="text-ink-secondary transition-colors hover:text-ink"
                 >
-                  About
-                </a>
+                  Disruption &amp; Convergence
+                </Link>
               </li>
               <li>
-                <a
-                  href="/contact"
-                  onClick={(e) => handleInternalClick(e, 'contact')}
+                <Link
+                  to="/disruption-convergence/limits-of-information-processing"
                   className="text-ink-secondary transition-colors hover:text-ink"
                 >
-                  Contact
-                </a>
+                  Limits of Information Processing
+                </Link>
               </li>
+              <li>
+                <Link
+                  to="/disruption-convergence/limits-of-computation"
+                  className="text-ink-secondary transition-colors hover:text-ink"
+                >
+                  Limits of Computation
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Future & Progress */}
+          <div>
+            <p className="text-xs font-medium text-ink-muted">Future &amp; Progress</p>
+            <ul className="mt-3.5 space-y-2.5 text-sm">
+              <li>
+                <Link
+                  to="/future-progress"
+                  className="text-ink-secondary transition-colors hover:text-ink"
+                >
+                  Future &amp; Progress Overview
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/future-progress/progress-ultimatum"
+                  className="text-ink-secondary transition-colors hover:text-ink"
+                >
+                  Progress Ultimatum
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/future-progress/growth-vs-progress"
+                  className="text-ink-secondary transition-colors hover:text-ink"
+                >
+                  Growth vs Progress
+                </Link>
+              </li>
+              <li className="border-l border-[#e5e5e0] pl-3">
+                <Link
+                  to="/future-progress/growth-vs-progress/necessary-or-optional"
+                  className="text-xs text-ink-secondary transition-colors hover:text-ink"
+                >
+                  Necessary or Optional?
+                </Link>
+              </li>
+              <li className="border-l border-[#e5e5e0] pl-3">
+                <Link
+                  to="/future-progress/growth-vs-progress/alternatives"
+                  className="text-xs text-ink-secondary transition-colors hover:text-ink"
+                >
+                  Alternatives to Progress &amp; Growth
+                </Link>
+              </li>
+              <li className="border-l border-[#e5e5e0] pl-3">
+                <Link
+                  to="/future-progress/growth-vs-progress/end-or-means"
+                  className="text-xs text-ink-secondary transition-colors hover:text-ink"
+                >
+                  End or Means: Intrinsic or Extrinsic?
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Ecosystem & About */}
+          <div>
+            <p className="text-xs font-medium text-ink-muted">Ecosystem &amp; About</p>
+            <ul className="mt-3.5 space-y-2.5 text-sm">
               <li>
                 <a
                   href={EXTERNAL_LINKS.reliabilityIndexUrl}
@@ -115,9 +152,27 @@ export function Footer({ onNavigate }: FooterProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-ink-secondary transition-colors hover:text-lapis"
                 >
-                  <span>{EXTERNAL_LINKS.reliabilityIndexLabel}</span>
+                  <span>Agent Reliability Index</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
+              </li>
+              <li>
+                <Link
+                  to="/reliability-index"
+                  className="text-ink-secondary transition-colors hover:text-ink"
+                >
+                  Reliability Framework Brief
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="text-ink-secondary transition-colors hover:text-ink">
+                  About &amp; Methodology
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="text-ink-secondary transition-colors hover:text-ink">
+                  Contact
+                </Link>
               </li>
               <li>
                 <a
@@ -134,26 +189,28 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        {/* Bottom Copyright & Year of Registration */}
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-hairline pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
+        {/* Bottom Copyright & Registration Row */}
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-hairline pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
           <p className="tabular-nums">
             &copy; 2026 Self Driving Economy. All rights reserved. Registered 2026.
           </p>
           <div className="flex items-center gap-4">
-            <a
-              href="/about"
-              onClick={(e) => handleInternalClick(e, 'about')}
-              className="transition-colors hover:text-ink"
-            >
+            <Link to="/about" className="transition-colors hover:text-ink">
               About
-            </a>
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/contact" className="transition-colors hover:text-ink">
+              Contact
+            </Link>
             <span aria-hidden="true">·</span>
             <a
-              href="/contact"
-              onClick={(e) => handleInternalClick(e, 'contact')}
-              className="transition-colors hover:text-ink"
+              href={EXTERNAL_LINKS.reliabilityIndexUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-0.5 transition-colors hover:text-lapis"
             >
-              Contact
+              <span>agentreliabilityindex.com</span>
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </a>
           </div>
         </div>
