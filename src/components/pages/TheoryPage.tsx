@@ -192,6 +192,28 @@ export function TheoryPage({ initialNodeId = null, onInspectAtlasConcept }: Theo
                   </p>
                 )}
 
+                {selectedNode.childIds && selectedNode.childIds.length > 0 && (
+                  <div className="mt-2 text-xs text-ink-muted">
+                    <span>Nested Frameworks: </span>
+                    <span className="inline-flex flex-wrap gap-x-2.5 gap-y-1">
+                      {selectedNode.childIds.map((childId) => {
+                        const child = THEORY_NODE_MAP[childId];
+                        if (!child) return null;
+                        return (
+                          <button
+                            key={childId}
+                            type="button"
+                            onClick={() => handleSelectNode(childId)}
+                            className="font-medium text-lapis underline decoration-lapis/30 underline-offset-4 hover:decoration-lapis"
+                          >
+                            {child.sphereLabel}
+                          </button>
+                        );
+                      })}
+                    </span>
+                  </div>
+                )}
+
                 <p className="mt-4 text-[15px] leading-relaxed text-ink">
                   {selectedNode.brief}
                 </p>

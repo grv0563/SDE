@@ -19,12 +19,16 @@ export interface ChronologicalSubTheory extends SubTheory {
   traditionLabel: string;
 }
 
+export type TheoryHierarchyLevel = 'root-tradition' | 'sub-framework' | 'phenomenon';
+
 export interface TheoryNode {
   id: string;
   label: string;
   sphereLabel: string;
   type: TheoryNodeType;
+  hierarchyLevel?: TheoryHierarchyLevel;
   parentId?: string;
+  childIds?: string[];
   isActiveInferenceStack?: boolean;
   subConcepts?: string[];
   theoristsOrMechanisms: string[];
@@ -778,14 +782,28 @@ for (const trad of RAW_TRADITIONS) {
   }
 }
 
+// Build explicit parent -> children hierarchy map across traditions
+const childTraditionMap: Record<string, string[]> = {};
+for (const trad of RAW_TRADITIONS) {
+  if (trad.parentId) {
+    if (!childTraditionMap[trad.parentId]) {
+      childTraditionMap[trad.parentId] = [];
+    }
+    childTraditionMap[trad.parentId].push(trad.id);
+  }
+}
+
 export const THEORY_TRADITIONS: TheoryNode[] = RAW_TRADITIONS.map((item) => ({
   ...item,
   type: 'tradition',
+  hierarchyLevel: item.parentId ? 'sub-framework' : 'root-tradition',
+  childIds: childTraditionMap[item.id] ?? [],
 }));
 
 export const THEORY_PHENOMENA: TheoryNode[] = RAW_PHENOMENA.map((item) => ({
   ...item,
   type: 'phenomenon',
+  hierarchyLevel: 'phenomenon',
   links: phenomenonLinkMap[item.id] ?? [],
 }));
 
@@ -794,6 +812,23 @@ export const THEORY_NODES: TheoryNode[] = [...THEORY_TRADITIONS, ...THEORY_PHENO
 export const THEORY_NODE_MAP: Record<string, TheoryNode> = Object.fromEntries(
   THEORY_NODES.map((node) => [node.id, node]),
 );
+
+// Explicit hierarchical tree grouping root disciplinary traditions with nested sub-frameworks
+export const THEORY_HIERARCHY: { root: TheoryNode; subFrameworks: TheoryNode[] }[] =
+  THEORY_TRADITIONS.filter((t) => !t.parentId).map((root) => ({
+    root,
+    subFrameworks: (root.childIds ?? [])
+      .map((childId) => THEORY_NODE_MAP[childId])
+      .filter((n): n is TheoryNode => Boolean(n)),
+  }));
+
+export function getChildTraditions(traditionId: string): TheoryNode[] {
+  const node = THEORY_NODE_MAP[traditionId];
+  if (!node?.childIds?.length) return [];
+  return node.childIds
+    .map((id) => THEORY_NODE_MAP[id])
+    .filter((n): n is TheoryNode => Boolean(n));
+}
 
 // Flatten all 31 historical sub-theories sorted ascending by primary formulation year (1781 -> 2024)
 export const ALL_SUB_THEORIES: ChronologicalSubTheory[] = THEORY_TRADITIONS.flatMap((trad) =>

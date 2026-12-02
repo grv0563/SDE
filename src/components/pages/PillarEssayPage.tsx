@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EXTERNAL_LINKS } from '../../data/editorialContent';
 import { PILLAR_ESSAYS } from '../../data/pillarContent';
 import { Breadcrumbs } from '../Breadcrumbs';
 import { SiblingStepper } from '../SiblingStepper';
+import { TableOfContents } from '../TableOfContents';
 
 interface PillarEssayPageProps {
   routePath: string;
@@ -11,6 +13,7 @@ interface PillarEssayPageProps {
 }
 
 export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssayPageProps) {
+  const articleBodyRef = useRef<HTMLDivElement | null>(null);
   const essay = PILLAR_ESSAYS[routePath];
 
   if (!essay) {
@@ -18,7 +21,7 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
   }
 
   return (
-    <article className="mx-auto max-w-[1320px] px-4 pt-10 sm:px-6 lg:px-8 lg:pt-14">
+    <article className="mx-auto max-w-[1380px] px-4 pt-10 sm:px-6 lg:px-8 lg:pt-14">
       <Breadcrumbs />
 
       {/* Canonical Page Masthead */}
@@ -32,31 +35,51 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
         </p>
       </header>
 
-      {/* Structured Abstract + Framing Essay + Cross-Link Margin */}
-      <section className="grid grid-cols-1 gap-12 py-12 lg:grid-cols-12 lg:gap-16 lg:py-14">
-        <div className="lg:col-span-8">
+      {/* 3-Column Editorial Layout: Floating TOC Sidebar | Primary Essay | Cross-Link Margin */}
+      <section className="grid grid-cols-1 gap-10 py-12 lg:grid-cols-12 lg:gap-10 xl:gap-12 lg:py-14">
+        {/* Left Floating Sticky Table of Contents */}
+        <div className="lg:col-span-3">
+          <TableOfContents containerRef={articleBodyRef} contentKey={routePath} />
+        </div>
+
+        {/* Center Primary Essay Body (Parsed for h2 & h3 TOC anchors) */}
+        <div ref={articleBodyRef} className="lg:col-span-9 xl:col-span-6">
           {/* Structured Abstract Block */}
           <div className="rounded-xl border border-[#e5e5e0] bg-surface p-6 sm:p-8">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-lapis">
+            <h2
+              id="structured-abstract"
+              className="scroll-mt-24 font-mono text-[11px] font-medium uppercase tracking-wider text-lapis"
+            >
               Structured Abstract
-            </p>
+            </h2>
             <p className="mt-3 text-base leading-[1.8] text-ink">{essay.abstract}</p>
           </div>
 
           {/* Framing Analysis Paragraphs */}
-          <div className="mt-10 max-w-[68ch] space-y-6 text-base leading-[1.8] text-ink-secondary">
-            {essay.essayParagraphs.map((paragraph, idx) => (
-              <p key={idx} className={idx === 0 ? 'editorial-dropcap text-ink' : undefined}>
-                {paragraph}
-              </p>
-            ))}
+          <div className="mt-10">
+            <h2
+              id="framing-analysis"
+              className="scroll-mt-24 font-serif text-2xl font-medium text-ink"
+            >
+              Framing Analysis
+            </h2>
+            <div className="mt-5 max-w-[68ch] space-y-6 text-base leading-[1.8] text-ink-secondary">
+              {essay.essayParagraphs.map((paragraph, idx) => (
+                <p key={idx} className={idx === 0 ? 'editorial-dropcap text-ink' : undefined}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           </div>
 
           {/* Nested Section Doorways (if overview/landing page) */}
           {essay.childDoorways && essay.childDoorways.length > 0 && (
             <div className="mt-12 border-t border-hairline pt-10">
               <p className="text-xs font-medium text-ink-muted">Section Pathways</p>
-              <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
+              <h2
+                id="inquiries-in-this-section"
+                className="mt-2 scroll-mt-24 font-serif text-2xl font-medium text-ink"
+              >
                 Inquiries in This Section
               </h2>
               <div className="mt-6 grid grid-cols-1 gap-4">
@@ -71,7 +94,7 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
                         <span className="font-mono text-xs text-ink-muted tabular-nums">
                           {child.index}.
                         </span>
-                        <h3 className="font-serif text-xl font-medium text-ink transition-colors group-hover:text-lapis">
+                        <h3 className="scroll-mt-24 font-serif text-xl font-medium text-ink transition-colors group-hover:text-lapis">
                           {child.title}
                         </h3>
                       </div>
@@ -94,7 +117,10 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
             <p className="text-xs text-ink-muted">
               Inquiry Agenda <span aria-hidden="true">·</span> Core Prompts
             </p>
-            <h2 className="mt-2 font-serif text-2xl font-medium text-ink sm:text-3xl">
+            <h2
+              id="key-thesis-questions"
+              className="mt-2 scroll-mt-24 font-serif text-2xl font-medium text-ink sm:text-3xl"
+            >
               Key Thesis Questions
             </h2>
             <ol className="mt-6 divide-y divide-hairline border-y border-hairline">
@@ -104,7 +130,10 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
                     <span className="font-mono text-xs text-lapis tabular-nums">
                       Q{item.index}.
                     </span>
-                    <h3 className="font-serif text-lg font-medium leading-snug text-ink sm:text-xl">
+                    <h3
+                      data-toc-label={`Q${item.index}. ${item.question}`}
+                      className="scroll-mt-24 font-serif text-lg font-medium leading-snug text-ink sm:text-xl"
+                    >
                       {item.question}
                     </h3>
                   </div>
@@ -119,10 +148,13 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
           {/* Analytical Dimensions */}
           <div className="mt-12 border-t border-hairline pt-10">
             <p className="text-xs text-ink-muted">Framework Breakdown</p>
-            <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
+            <h2
+              id="analytical-dimensions"
+              className="mt-2 scroll-mt-24 font-serif text-2xl font-medium text-ink"
+            >
               Analytical Dimensions
             </h2>
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 xl:grid-cols-1">
               {essay.analyticalDimensions.map((dim) => (
                 <div
                   key={dim.index}
@@ -131,7 +163,7 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
                   <span className="font-mono text-xs text-ink-muted tabular-nums">
                     {dim.index}.
                   </span>
-                  <h3 className="mt-2 font-serif text-base font-medium leading-snug text-ink">
+                  <h3 className="mt-2 scroll-mt-24 font-serif text-base font-medium leading-snug text-ink">
                     {dim.title}
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-ink-secondary">{dim.summary}</p>
@@ -142,7 +174,7 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
         </div>
 
         {/* Right Margin: Cross-Links to /theory and / 3D Concept Atlas */}
-        <aside className="flex flex-col gap-8 border-t border-hairline pt-8 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+        <aside className="grid grid-cols-1 gap-8 border-t border-hairline pt-8 md:grid-cols-3 lg:col-span-12 xl:col-span-3 xl:flex xl:flex-col xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
           {/* Theory Graph Links */}
           <div>
             <p className="text-xs font-medium text-ink-muted">
@@ -195,7 +227,7 @@ export function PillarEssayPage({ routePath, onInspectAtlasConcept }: PillarEssa
           </div>
 
           {/* Empirical Bridge to Agent Reliability Index */}
-          <div className="rounded-xl border border-[#e5e5e0] bg-surface p-5">
+          <div className="self-start rounded-xl border border-[#e5e5e0] bg-surface p-5">
             <p className="text-xs font-medium text-ink-muted">Empirical Companion</p>
             <h3 className="mt-1.5 font-serif text-lg font-medium text-ink">
               Agent Reliability Index
