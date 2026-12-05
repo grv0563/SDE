@@ -128,7 +128,7 @@ export function Header() {
             aria-label={`${item.navLabel} pages`}
             onMouseEnter={clearCloseTimer}
             onMouseLeave={scheduleCloseDropdown}
-            className={`absolute top-full z-50 mt-2.5 rounded-lg border border-[#e5e5e0] bg-[#faf9f6] p-3.5 shadow-sm ${
+            className={`absolute top-full z-50 mt-2.5 rounded-lg border border-hairline bg-canvas p-3.5 shadow-sm ${
               item.id === 'future-progress' ? 'right-0 w-[340px]' : 'left-0 w-[310px]'
             }`}
           >
@@ -304,7 +304,7 @@ export function Header() {
         <nav
           id="mobile-accordion-nav"
           aria-label="Mobile navigation"
-          className="max-h-[calc(100svh-3.5rem)] overflow-y-auto border-t border-hairline bg-[#faf9f6] px-4 pb-6 pt-2 lg:hidden"
+          className="max-h-[calc(100svh-3.5rem)] overflow-y-auto border-t border-hairline bg-canvas px-4 pb-6 pt-2 lg:hidden"
         >
           <ul className="flex flex-col divide-y divide-[#e5e5e0]">
             {NAV_PILLARS.map((item) => {

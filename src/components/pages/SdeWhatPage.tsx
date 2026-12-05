@@ -38,7 +38,7 @@ export function SdeWhatPage({ onInspectConcept }: SdeWhatPageProps) {
       </header>
 
       {/* Core Framing Essay */}
-      <section className="grid grid-cols-1 gap-12 py-14 lg:grid-cols-12 lg:gap-16">
+      <section className="grid grid-cols-1 gap-12 pt-14 pb-4 lg:grid-cols-12 lg:gap-16">
         <div className="max-w-[68ch] space-y-6 text-base leading-[1.8] text-ink-secondary lg:col-span-8">
           <p className="editorial-dropcap text-ink">
             An economy becomes self-driving when the routine coordination loops binding production,
@@ -110,6 +110,9 @@ export function SdeWhatPage({ onInspectConcept }: SdeWhatPageProps) {
           </dl>
         </aside>
       </section>
+
+      {/* Five Fundamental Challenges Editorial Manifesto */}
+      <FiveChallengesManifesto headingLevel="h2" />
 
       {/* Interactive 5-Tier Agent Taxonomy Explorer */}
       <section className="border-t border-hairline py-14">
@@ -259,9 +262,6 @@ export function SdeWhatPage({ onInspectConcept }: SdeWhatPageProps) {
             </div>
           ))}
         </div>
-
-        {/* Five Fundamental Challenges Editorial Manifesto */}
-        <FiveChallengesManifesto headingLevel="h2" />
 
         {/* Next Pillar Doorway */}
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4">

@@ -7,6 +7,7 @@ import {
   Cpu,
   Fingerprint,
   Globe,
+  Layers,
   Moon,
   Scale,
   ShieldCheck,
@@ -55,7 +56,7 @@ export function FiveChallengesManifesto({
   const containerRef = useRef<HTMLElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
-  const [theme, setTheme] = useState<ManifestoTheme>('slate');
+  const [theme, setTheme] = useState<ManifestoTheme>('parchment');
   const [showCitations, setShowCitations] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
   const [activeLayerId, setActiveLayerId] = useState<ChallengeSection['id']>(() => {
@@ -122,8 +123,8 @@ export function FiveChallengesManifesto({
         }
       },
       {
-        rootMargin: '-18% 0px -52% 0px',
-        threshold: [0, 0.15, 0.35, 0.6, 1],
+        rootMargin: '-22% 0px -55% 0px',
+        threshold: [0, 0.15, 0.35, 0.6, 0.85, 1],
       },
     );
 
@@ -134,19 +135,19 @@ export function FiveChallengesManifesto({
     return () => observer.disconnect();
   }, []);
 
-  // Scoped 2px reading progress indicator synced to manifesto scroll position
+  // Scoped 2px reading progress hairline tracker
   useEffect(() => {
     let ticking = false;
 
     const measureProgress = () => {
       ticking = false;
-      const el = containerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const viewportH = window.innerHeight;
-      const scrollableDistance = Math.max(1, rect.height - viewportH * 0.6);
+      const container = containerRef.current;
+      if (!container) return;
+
+      const rect = container.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - window.innerHeight * 0.65);
       const passed = Math.max(0, -rect.top + 96);
-      const pct = Math.max(0, Math.min(100, (passed / scrollableDistance) * 100));
+      const pct = Math.max(0, Math.min(100, (passed / scrollable) * 100));
       setReadProgress(pct);
     };
 
@@ -230,7 +231,7 @@ export function FiveChallengesManifesto({
     <section
       ref={containerRef}
       aria-labelledby="five-challenges-manifesto-title"
-      className={`relative my-14 overflow-x-clip rounded-2xl border transition-colors duration-200 ${
+      className={`relative my-12 overflow-x-clip rounded-2xl border transition-colors duration-200 ${
         isDark
           ? 'border-slate-800/80 bg-[#0B0F17] text-slate-100'
           : 'border-stone-300/80 bg-[#F7F3EB] text-stone-900'
@@ -246,6 +247,10 @@ export function FiveChallengesManifesto({
       >
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-10">
           <div className="flex items-center gap-2.5">
+            <Layers
+              className={`h-3.5 w-3.5 shrink-0 ${isDark ? 'text-[#E2C792]' : 'text-stone-700'}`}
+              aria-hidden="true"
+            />
             <span
               className={`font-mono text-[11px] uppercase tracking-[0.2em] ${
                 isDark ? 'text-[#E2C792]' : 'text-stone-700'
@@ -253,10 +258,7 @@ export function FiveChallengesManifesto({
             >
               Five-Layer Manifesto
             </span>
-            <span
-              aria-hidden="true"
-              className={isDark ? 'text-slate-700' : 'text-stone-400'}
-            >
+            <span aria-hidden="true" className={isDark ? 'text-slate-700' : 'text-stone-400'}>
               /
             </span>
             <span
@@ -281,7 +283,7 @@ export function FiveChallengesManifesto({
                     : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700 hover:text-slate-100 focus-visible:outline-[#E2C792]'
                   : showCitations
                     ? 'border-stone-900 bg-stone-900 text-[#F7F3EB] focus-visible:outline-stone-900'
-                    : 'border-stone-300 bg-white/70 text-stone-700 hover:border-stone-400 hover:text-stone-900 focus-visible:outline-stone-900'
+                    : 'border-stone-300 bg-white/75 text-stone-700 hover:border-stone-400 hover:text-stone-900 focus-visible:outline-stone-900'
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -298,7 +300,7 @@ export function FiveChallengesManifesto({
                     : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700 hover:text-slate-100 focus-visible:outline-[#E2C792]'
                   : copied
                     ? 'border-emerald-700/40 bg-emerald-900/10 text-emerald-900 focus-visible:outline-stone-900'
-                    : 'border-stone-300 bg-white/70 text-stone-700 hover:border-stone-400 hover:text-stone-900 focus-visible:outline-stone-900'
+                    : 'border-stone-300 bg-white/75 text-stone-700 hover:border-stone-400 hover:text-stone-900 focus-visible:outline-stone-900'
               }`}
             >
               {copied ? (
@@ -313,12 +315,14 @@ export function FiveChallengesManifesto({
               type="button"
               onClick={() => setTheme((prev) => (prev === 'slate' ? 'parchment' : 'slate'))}
               aria-label={
-                isDark ? 'Switch manifesto to Warm Parchment mode' : 'Switch manifesto to Dark Slate mode'
+                isDark
+                  ? 'Switch manifesto to Warm Parchment mode'
+                  : 'Switch manifesto to Dark Slate mode'
               }
               className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 whitespace-nowrap ${
                 isDark
                   ? 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700 hover:text-[#E2C792] focus-visible:outline-[#E2C792]'
-                  : 'border-stone-300 bg-white/70 text-stone-700 hover:border-stone-400 hover:text-stone-900 focus-visible:outline-stone-900'
+                  : 'border-stone-300 bg-white/75 text-stone-700 hover:border-stone-400 hover:text-stone-900 focus-visible:outline-stone-900'
               }`}
             >
               {isDark ? (
@@ -427,11 +431,11 @@ export function FiveChallengesManifesto({
                               ? 'border-stone-900 bg-white shadow-xs focus-visible:outline-stone-900'
                               : layer.isLegalBridge
                                 ? 'border-amber-900/35 bg-amber-50/55 hover:border-amber-900/60 focus-visible:outline-stone-900'
-                                : 'border-stone-300/80 bg-white/60 hover:border-stone-400 hover:bg-white focus-visible:outline-stone-900'
+                                : 'border-stone-300/80 bg-white/65 hover:border-stone-400 hover:bg-white focus-visible:outline-stone-900'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
                             <span
                               className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono text-[11px] font-semibold ${
                                 isDark
@@ -503,8 +507,8 @@ export function FiveChallengesManifesto({
                   isDark ? 'text-slate-400' : 'text-stone-600'
                 }`}
               >
-                Read sequentially from Layer I (Execution Floor) upward to Layer V (Settlement), or
-                jump directly to any stratum above.
+                Read sequentially from Layer I (Agent Builders Platform) upward to Layer V
+                (Agentic Commerce), or jump directly to any stratum above.
               </p>
             </nav>
           </aside>
@@ -576,7 +580,7 @@ export function FiveChallengesManifesto({
                   className={`mt-6 rounded-xl border px-5 py-4 font-serif text-base italic leading-relaxed sm:text-lg ${
                     isDark
                       ? 'border-slate-800/90 bg-slate-900/60 text-[#E2C792]'
-                      : 'border-stone-300/80 bg-white/80 text-stone-900'
+                      : 'border-stone-300/80 bg-white/85 text-stone-900'
                   }`}
                 >
                   &ldquo;{challenge.coreQuestion}&rdquo;
@@ -587,7 +591,7 @@ export function FiveChallengesManifesto({
                   className={`mt-6 grid grid-cols-1 gap-4 rounded-xl border p-4 sm:grid-cols-12 ${
                     isDark
                       ? 'border-slate-800/80 bg-slate-900/35'
-                      : 'border-stone-300/80 bg-white/55'
+                      : 'border-stone-300/80 bg-white/60'
                   }`}
                 >
                   <div className="sm:col-span-4">
@@ -691,35 +695,120 @@ export function FiveChallengesManifesto({
                   </div>
                 )}
 
-                {/* Structured Mechanisms / Architectural Disciplines */}
-                <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {challenge.subPillars.map((pillar, idx) => (
-                    <div
-                      key={pillar.label}
-                      className={`rounded-xl border p-4 ${
-                        challenge.subPillars.length === 3 && idx === 2 ? 'sm:col-span-2' : ''
-                      } ${
-                        isDark
-                          ? 'border-slate-800/80 bg-slate-900/40'
-                          : 'border-stone-300/80 bg-white/75'
+                {/* Granular Architectural Primitives */}
+                <div className="mt-7">
+                  <div className="mb-3 flex items-center gap-2">
+                    <Layers
+                      className={`h-3.5 w-3.5 ${isDark ? 'text-[#E2C792]' : 'text-stone-600'}`}
+                      aria-hidden="true"
+                    />
+                    <p
+                      className={`font-mono text-[10px] uppercase tracking-[0.2em] ${
+                        isDark ? 'text-slate-400' : 'text-stone-600'
                       }`}
                     >
-                      <p
-                        className={`font-serif text-sm font-semibold ${
-                          isDark ? 'text-slate-100' : 'text-stone-900'
-                        }`}
-                      >
-                        {pillar.label}
-                      </p>
-                      <p
-                        className={`mt-1.5 text-xs leading-relaxed sm:text-[13px] ${
-                          isDark ? 'text-slate-400' : 'text-stone-700'
-                        }`}
-                      >
-                        {pillar.description}
-                      </p>
-                    </div>
-                  ))}
+                      Architectural Primitives ({challenge.primitives.length})
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {challenge.primitives.map((primitive, idx) => {
+                      const hasTiers = Boolean(primitive.tiers && primitive.tiers.length > 0);
+                      const spanFull =
+                        hasTiers ||
+                        (challenge.primitives.length === 3 && idx === 2) ||
+                        (challenge.primitives.some((p) => Boolean(p.tiers)) &&
+                          idx === 0 &&
+                          challenge.primitives.length % 2 === 0);
+
+                      return (
+                        <div
+                          key={primitive.id}
+                          className={`rounded-xl border p-4 sm:p-5 ${
+                            spanFull ? 'sm:col-span-2' : ''
+                          } ${
+                            hasTiers
+                              ? isDark
+                                ? 'border-[#E2C792]/35 bg-slate-900/65'
+                                : 'border-stone-400/70 bg-white/90'
+                              : isDark
+                                ? 'border-slate-800/80 bg-slate-900/40'
+                                : 'border-stone-300/80 bg-white/80'
+                          }`}
+                        >
+                          <div className="flex items-baseline gap-2.5">
+                            <span
+                              className={`font-mono text-[11px] font-semibold tabular-nums ${
+                                isDark ? 'text-[#E2C792]' : 'text-stone-500'
+                              }`}
+                            >
+                              {primitive.index}
+                            </span>
+                            <p
+                              className={`font-serif text-sm font-semibold leading-snug sm:text-[15px] ${
+                                isDark ? 'text-slate-100' : 'text-stone-900'
+                              }`}
+                            >
+                              {primitive.title}
+                            </p>
+                          </div>
+
+                          <p
+                            className={`mt-2 text-xs leading-relaxed sm:text-[13px] ${
+                              isDark ? 'text-slate-300' : 'text-stone-700'
+                            }`}
+                          >
+                            {primitive.description}
+                          </p>
+
+                          {/* 4-Tier Zero-Token Compilation Hierarchy (Layer I) */}
+                          {primitive.tiers && primitive.tiers.length > 0 && (
+                            <ol
+                              aria-label="Four-tier Zero-Token compilation hierarchy"
+                              className="mt-4 space-y-2"
+                            >
+                              {primitive.tiers.map((tier) => (
+                                <li
+                                  key={tier.tier}
+                                  className={`flex flex-col gap-1 rounded-lg border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 ${
+                                    isDark
+                                      ? 'border-slate-800 bg-[#0B0F17]/80'
+                                      : 'border-stone-200 bg-[#F7F3EB]/75'
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <span
+                                      className={`inline-flex shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                                        isDark
+                                          ? 'bg-[#E2C792]/15 text-[#E2C792]'
+                                          : 'bg-stone-900 text-[#F7F3EB]'
+                                      }`}
+                                    >
+                                      {tier.tier}
+                                    </span>
+                                    <span
+                                      className={`text-xs font-semibold sm:text-[13px] ${
+                                        isDark ? 'text-slate-100' : 'text-stone-900'
+                                      }`}
+                                    >
+                                      {tier.label}
+                                    </span>
+                                  </div>
+                                  <span
+                                    className={`font-mono text-[11px] sm:text-right ${
+                                      isDark ? 'text-slate-400' : 'text-stone-600'
+                                    }`}
+                                  >
+                                    {tier.detail}
+                                  </span>
+                                </li>
+                              ))}
+                            </ol>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Toggleable Primary-Source Citations */}
@@ -730,57 +819,70 @@ export function FiveChallengesManifesto({
                         isDark ? 'text-slate-400' : 'text-stone-500'
                       }`}
                     >
-                      Verified Macro Evidence ({challenge.citations.length})
+                      Verified Evidence &amp; Citations ({challenge.citations.length})
                     </p>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {challenge.citations.map((cite) => (
-                        <a
-                          key={`${cite.source}-${cite.metric}`}
-                          href={cite.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`group flex flex-col justify-between rounded-xl border p-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                            isDark
-                              ? 'border-slate-800/90 bg-slate-900/55 hover:border-[#E2C792]/50 hover:bg-slate-900 focus-visible:outline-[#E2C792]'
-                              : 'border-stone-300/90 bg-white/85 hover:border-stone-900/60 hover:bg-white focus-visible:outline-stone-900'
-                          }`}
-                        >
-                          <div>
-                            <div className="flex items-start justify-between gap-2">
-                              <span
-                                className={`font-mono text-[11px] font-medium ${
-                                  isDark ? 'text-slate-300' : 'text-stone-700'
+                    <div
+                      className={`grid grid-cols-1 gap-3 ${
+                        challenge.citations.length === 1
+                          ? 'sm:grid-cols-1'
+                          : 'sm:grid-cols-2'
+                      }`}
+                    >
+                      {challenge.citations.map((cite, citeIdx) => {
+                        const isThirdOdd =
+                          challenge.citations.length === 3 && citeIdx === 2;
+                        const displaySource = cite.source.includes(cite.date)
+                          ? cite.source
+                          : `${cite.source} (${cite.date})`;
+
+                        return (
+                          <a
+                            key={`${cite.source}-${cite.metric}`}
+                            href={cite.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`group flex flex-col justify-between rounded-xl border p-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                              isThirdOdd ? 'sm:col-span-2' : ''
+                            } ${
+                              isDark
+                                ? 'border-slate-800/90 bg-slate-900/55 hover:border-[#E2C792]/50 hover:bg-slate-900 focus-visible:outline-[#E2C792]'
+                                : 'border-stone-300/90 bg-white/85 hover:border-stone-900/60 hover:bg-white focus-visible:outline-stone-900'
+                            }`}
+                          >
+                            <div>
+                              <div className="flex items-start justify-between gap-2">
+                                <span
+                                  className={`font-mono text-[11px] font-medium ${
+                                    isDark ? 'text-slate-300' : 'text-stone-700'
+                                  }`}
+                                >
+                                  {displaySource}
+                                </span>
+                                <ArrowUpRight
+                                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${
+                                    isDark ? 'text-[#E2C792]' : 'text-stone-700'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                              </div>
+                              <p
+                                className={`mt-2 font-mono text-sm font-semibold tabular-nums ${
+                                  isDark ? 'text-[#E2C792]' : 'text-stone-900'
                                 }`}
                               >
-                                {cite.source}{' '}
-                                <span className={isDark ? 'text-slate-500' : 'text-stone-500'}>
-                                  ({cite.date})
-                                </span>
-                              </span>
-                              <ArrowUpRight
-                                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${
-                                  isDark ? 'text-[#E2C792]' : 'text-stone-700'
+                                {cite.metric}
+                              </p>
+                              <p
+                                className={`mt-1.5 text-xs leading-relaxed ${
+                                  isDark ? 'text-slate-400' : 'text-stone-600'
                                 }`}
-                                aria-hidden="true"
-                              />
+                              >
+                                {cite.detail}
+                              </p>
                             </div>
-                            <p
-                              className={`mt-2 font-mono text-sm font-semibold tabular-nums ${
-                                isDark ? 'text-[#E2C792]' : 'text-stone-900'
-                              }`}
-                            >
-                              {cite.metric}
-                            </p>
-                            <p
-                              className={`mt-1.5 text-xs leading-relaxed ${
-                                isDark ? 'text-slate-400' : 'text-stone-600'
-                              }`}
-                            >
-                              {cite.detail}
-                            </p>
-                          </div>
-                        </a>
-                      ))}
+                          </a>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -816,7 +918,11 @@ export function FiveChallengesManifesto({
                   isDark ? 'text-slate-300' : 'text-stone-800'
                 }`}
               >
-                {MANIFESTO_SYNTHESIS.summary}
+                {MANIFESTO_SYNTHESIS.leadSentence} {MANIFESTO_SYNTHESIS.closingPrefix}
+                <em className="font-serif italic">{MANIFESTO_SYNTHESIS.closingItalicOne}</em>
+                {MANIFESTO_SYNTHESIS.closingMiddle}
+                <em className="font-serif italic">{MANIFESTO_SYNTHESIS.closingItalicTwo}</em>
+                {MANIFESTO_SYNTHESIS.closingSuffix}
               </p>
             </section>
           </div>

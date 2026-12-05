@@ -5,14 +5,14 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #fcfcfa;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f4f4ef;
+  --color-canvas: #f7f3eb;
+  --color-surface: #fdfbf7;
+  --color-surface-subtle: #eee8dc;
   --color-ink: #0d0d0d;
   --color-ink-secondary: #4a4a52;
   --color-ink-muted: #71717a;
-  --color-hairline: #e4e4df;
-  --color-hairline-strong: #cfcfc8;
+  --color-hairline: #dfd9cc;
+  --color-hairline-strong: #c9c1b2;
   --color-lapis: #1e3a8a;
   --color-lapis-hover: #172554;
   --color-lapis-soft: #eef2ff;

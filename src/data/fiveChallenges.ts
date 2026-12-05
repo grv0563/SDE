@@ -8,9 +8,18 @@ export interface Citation {
   url: string;
 }
 
-export interface ChallengeSubPillar {
+export interface CompilationTier {
+  tier: string;
   label: string;
+  detail: string;
+}
+
+export interface SubPrimitive {
+  id: string;
+  index: string;
+  title: string;
   description: string;
+  tiers?: readonly CompilationTier[];
 }
 
 export interface ChallengeSection {
@@ -31,10 +40,10 @@ export interface ChallengeSection {
   economicPrimitive: string;
   bindingBottleneck: string;
   isLegalBridge?: boolean;
-  editorialProse: string[];
-  subPillars: ChallengeSubPillar[];
-  delegationChain?: string[];
-  citations: Citation[];
+  editorialProse: readonly string[];
+  primitives: readonly SubPrimitive[];
+  delegationChain?: readonly string[];
+  citations: readonly Citation[];
 }
 
 export const MANIFESTO_FRAMING = {
@@ -50,34 +59,69 @@ export const FIVE_CHALLENGES: readonly ChallengeSection[] = [
     layerNumber: 1,
     romanNumeral: 'I',
     icon: 'cpu',
-    title: 'Agent Inference and OpEx',
-    shortTitle: 'Inference & OpEx',
-    tag: 'Layer 01 · Execution Floor · Agent Builders',
-    subtitle: 'The Physical Floor of Autonomous Work',
+    title: 'Agent Builders Platform',
+    shortTitle: 'Agent Builders Platform',
+    tag: 'Layer 01 · Execution, Memory & OpEx',
+    subtitle: 'Local Inference, Zero-Token Compilation & Encrypted Context',
     coreQuestion:
-      'How do agent builders produce more verifiable economic value per unit of computational expenditure?',
+      'How do agent builders produce more verifiable economic value per unit of computational expenditure while keeping sensitive context private?',
     economicPrimitive: 'Cost per verified outcome',
     bindingBottleneck:
-      'Jevons Paradox in continuous background loops, tool retries, and long-horizon context reads inflating operational expenditure despite falling unit token prices.',
+      'Jevons Paradox in continuous agentic loops, tool retries, and uncached context reads drives operational expenditure upward while exposing proprietary state unless inference is compiled, cached, routed locally, and encrypted at rest.',
     editorialProse: [
-      'Despite unit AI inference costs falling ~47% per quarter (~13×/year since 2023), Jevons Paradox drives total agentic OpEx upward through continuous background loops, tool retries, and long-horizon context reads.',
-      'Durable unit economics require hardware-aware edge-cloud routing (local NPUs + frontier cloud), hierarchical encrypted context/caching, and deterministic workflow compilation (using frontier reasoning once to compile repeatable skills executed thereafter at near-zero marginal compute).',
+      'Despite unit AI inference costs falling ~47% per quarter (~13× per year since 2023), continuous autonomous workflows trigger Jevons Paradox: background loops, multi-step retries, and long-horizon context re-reads inflate total operational expenditure and memory demand faster than raw token deflation can absorb.',
+      'Solving Layer I requires a full-stack Agent Builders Platform combining hardware-aware local and hybrid inference, a four-tier Zero-Token compilation architecture with policy- and schema-aware retraction, composable domain skills, and a local encrypted context vault so sensitive reasoning remains both affordable and private.',
     ],
-    subPillars: [
+    primitives: [
       {
-        label: 'Edge–Cloud Routing',
+        id: 'hardware-aware-inference',
+        index: '01',
+        title: 'Hardware-Aware Local & Hybrid Inference',
         description:
-          'Hardware-aware dispatch pairing local NPUs for routine perception and filtering with frontier cloud models strictly for novel reasoning.',
+          'Leverages edge NPUs, GPUs, and memory bandwidth via quantization and intelligence routing, escalating to frontier cloud models only when necessary.',
       },
       {
-        label: 'Hierarchical Context & Caching',
+        id: 'zero-token-architecture',
+        index: '02',
+        title: 'Zero-Token Architecture (Cache, Compile, Reuse & Retract)',
         description:
-          'Encrypted, tiered state persistence eliminating redundant full-context re-reads across long-running autonomous workflows.',
+          'Four-tier compilation hierarchy with policy- and schema-aware invalidation (retract) to prevent stale plan execution:',
+        tiers: [
+          {
+            tier: 'Tier 0',
+            label: 'Deterministic Workflow Compilation',
+            detail: '0-token compiled skills',
+          },
+          {
+            tier: 'Tier 1',
+            label: 'Agentic Plan Caching',
+            detail: 'NeurIPS 2025 test-time plan template reuse',
+          },
+          {
+            tier: 'Tier 2',
+            label: 'Prefix KV-Cache Reuse',
+            detail: 'Prompt & context attention reuse',
+          },
+          {
+            tier: 'Tier 3',
+            label: 'Heterogeneous Small-Model Routing',
+            detail: 'With frontier fallback',
+          },
+        ],
       },
       {
-        label: 'Deterministic Workflow Compilation',
+        id: 'composable-skills',
+        index: '03',
+        title: 'Composable Skills & Domain Expertise',
         description:
-          'Using frontier reasoning once to synthesize repeatable skills executed thereafter as deterministic code at near-zero marginal compute.',
+          'Modular, versioned capability packages encoding verified domain procedures rather than brittle ad-hoc prompting.',
+      },
+      {
+        id: 'context-grounding-privacy',
+        index: '04',
+        title: 'Context Grounding, Privacy & Security',
+        description:
+          'Local Encrypted Context Vault with client-side encryption, zero-knowledge backup, cross-device interoperability and recovery, and dual storage across Conversational History and Hybrid RAG.',
       },
     ],
     citations: [
@@ -88,6 +132,14 @@ export const FIVE_CHALLENGES: readonly ChallengeSection[] = [
         detail:
           'Cost of achieving a given AI performance level has fallen ~47% per quarter since 2023.',
         url: 'https://epoch.ai/publications/the-plunging-price-of-thought',
+      },
+      {
+        source: 'NeurIPS 2025 (Stanford)',
+        date: '2025',
+        metric: '−50.3% Cost',
+        detail:
+          'Agentic Plan Caching reduces agent serving costs by 50.31% and latency by 27.28% while retaining 96.61% accuracy-optimal performance.',
+        url: 'https://proceedings.neurips.cc/paper_files/paper/2025/hash/9549f7d06700f0966d5f938f1d11022a-Abstract-Conference.html',
       },
       {
         source: 'Gartner',
@@ -104,34 +156,47 @@ export const FIVE_CHALLENGES: readonly ChallengeSection[] = [
     layerNumber: 2,
     romanNumeral: 'II',
     icon: 'shield',
-    title: 'Agentic Governance, Reliability and Assurance',
+    title: 'Agentic Organizations: Governance, Reliability & Assurance',
     shortTitle: 'Governance, Reliability & Assurance',
-    tag: 'Layer 02 · Assurance Control Plane',
-    subtitle: 'Bridging Probability and Institutional Trust',
+    tag: 'Layer 02 · Organizational Control Plane',
+    subtitle: 'Bridging Probabilistic Agents and Institutional Trust',
     coreQuestion:
-      'How do we convert inherently probabilistic intelligence into bounded, auditable, third-party-verifiable execution?',
+      'How do organizations orchestrate fleets of probabilistic agents while delivering deterministic SLAs, compliance, and third-party assurance?',
     economicPrimitive: 'Bounded risk & verifiable trust',
     bindingBottleneck:
-      'Institutional enterprise workflows require deterministic guarantees and actuarial accountability while underlying foundation models remain stochastic.',
+      'Institutional workflows require deterministic service levels, statutory auditability, and bounded operational risk while underlying foundation models remain stochastic.',
     editorialProse: [
-      'Institutions require deterministic guarantees while agents are stochastic. Bridging that divide demands separating three distinct disciplines rather than collapsing them under generic safety checklists.',
-      'Reliability establishes statistical engineering boundaries; Governance defines institutional authority and runtime constraints; Assurance produces independent, tamper-evident external proof capable of satisfying auditors, counterparties, and insurers.',
+      'Organizations require deterministic SLAs, clear accountability, and actuarial compliance while autonomous agents remain inherently probabilistic. Bridging this divide demands an institutional control plane rather than informal safety checklists.',
+      'Production deployment separates four coupled disciplines: isolated multi-agent orchestration across Dev, Test, and Prod; continuous reliability engineering with cryptographic attestations; centralized governance with budgets and kill switches; and immutable regulatory compliance reporting.',
     ],
-    subPillars: [
+    primitives: [
       {
-        label: 'Reliability',
+        id: 'multi-agent-orchestration',
+        index: '01',
+        title: 'Multi-Agent Orchestration & Isolation',
         description:
-          'Engineering and statistical measurement: eval gates, Dev/Test/Prod isolation, bounded variance, and idempotent rollback.',
+          'Structured coordination across specialist agent teams with strict Dev → Test → Prod environment isolation and rollback controls.',
       },
       {
-        label: 'Governance',
+        id: 'reliability-engineering-assurance',
+        index: '02',
+        title: 'Reliability Engineering & Assurance',
         description:
-          'Institutional authority: least-privilege guardrails, policy-as-code, escalation thresholds, and deterministic kill switches.',
+          'Automated evaluation gates, runtime observability, deterministic replay, and cryptographic execution attestations for external verification.',
       },
       {
-        label: 'Assurance',
+        id: 'agentic-org-governance',
+        index: '03',
+        title: 'Agentic Org Governance & Administration',
         description:
-          'External proof: tamper-evident execution traces, cryptographic attestations, independent reliability benchmarks, and actuarial evidence for auditors and insurers.',
+          'Centralized RBAC, policy-as-code guardrails, per-agent cost budgets, human-in-the-loop escalation thresholds, and instant kill switches.',
+      },
+      {
+        id: 'compliance-regulatory-reporting',
+        index: '04',
+        title: 'Compliance & Regulatory Reporting',
+        description:
+          'Immutable, tamper-evident audit trails and automated compliance reporting mapped to enterprise risk and statutory mandates.',
       },
     ],
     citations: [
@@ -161,34 +226,52 @@ export const FIVE_CHALLENGES: readonly ChallengeSection[] = [
     title: 'Persistent Identity and Dynamic Authority',
     shortTitle: 'Identity & Authority',
     tag: 'Layer 03 · Legal & Cryptographic Bridge',
-    subtitle: 'Legal Agency, Cryptographic Mandates, and Bounded Liability',
+    subtitle: 'Legal Agency, Cryptographic Mandates & Bounded Liability',
     coreQuestion:
-      'Who is acting, under whose revocable mandate, and who absorbs liability when an autonomous agent crosses organizational boundaries?',
+      'Who is acting, under whose revocable mandate, and how is legal accountability enforced when an autonomous agent crosses organizational boundaries?',
     economicPrimitive: 'Attributable agency & scoped authority',
     bindingBottleneck:
-      'Agents lack independent legal personhood or fiduciary capacity, and static API keys fail as soon as autonomous delegation crosses organizational boundaries.',
+      'Autonomous agents lack independent legal personhood or fiduciary capacity, and static API credentials collapse the moment delegated execution crosses organizational boundaries.',
     isLegalBridge: true,
     editorialProse: [
-      'Autonomous agents do not possess independent legal personhood and cannot hold fiduciary duty or absorb financial damages. Static API keys fail across organizational boundaries.',
-      'This layer combines persistent cryptographic identity (verifiable credentials, audit history, and revocation status surviving model upgrades and host changes) with dynamic, attenuable authority (scoped, time-bounded, automatically revocable capability mandates) to operationalize delegated agency inside existing law via an unbroken cryptographic chain.',
-    ],
-    subPillars: [
-      {
-        label: 'Persistent Cryptographic Identity',
-        description:
-          'Verifiable credentials, audit history, and revocation status that survive underlying model upgrades and infrastructure host migrations.',
-      },
-      {
-        label: 'Dynamic, Attenuable Authority',
-        description:
-          'Scoped, time-bounded, automatically revocable capability mandates enforcing strict spend, action, and counterparty ceilings.',
-      },
+      'Autonomous agents possess neither legal personhood nor independent fiduciary standing, and static API keys fail as soon as execution crosses institutional perimeters. Every external action must bind back to an identifiable human or corporate principal.',
+      'Layer III forms the Legal Bridge of the Self-Driving Economy: pairing verified principals and persistent agent DIDs with dynamically attenuable capability mandates so delegated authority remains legally enforceable, revocable in real time, and bounded by explicit liability ceilings.',
     ],
     delegationChain: [
       'Human Principal',
       'Cryptographic Mandate',
       'Bounded Agent Authority',
       'Attributable Liability',
+    ],
+    primitives: [
+      {
+        id: 'principal-verification',
+        index: '01',
+        title: 'Principal Verification (PoP & Corporate KYB)',
+        description:
+          'Cryptographic Proof of Personhood for human principals and verified corporate registration for organizational principals, eliminating Sybil swarms.',
+      },
+      {
+        id: 'persistent-agent-identity',
+        index: '02',
+        title: 'Persistent Agent Identity',
+        description:
+          "Decentralized identifiers (DIDs) and Verifiable Credentials so an agent's reputation, audit history, and revocation status survive model upgrades and host migrations.",
+      },
+      {
+        id: 'dynamic-authority',
+        index: '03',
+        title: 'Dynamic Authority (Role, Permissions & Access)',
+        description:
+          'Scoped, time-bounded, and attenuable authentication and authorization mandates that tighten or revoke automatically as transaction risk changes.',
+      },
+      {
+        id: 'accountability-binding',
+        index: '04',
+        title: 'Accountability: Binding & Enforceability with Human',
+        description:
+          'Unbroken cryptographic attribution linking autonomous execution back to a legally accountable principal with bounded liability caps.',
+      },
     ],
     citations: [
       {
@@ -217,26 +300,37 @@ export const FIVE_CHALLENGES: readonly ChallengeSection[] = [
     title: 'The Agentic Web',
     shortTitle: 'The Agentic Web',
     tag: 'Layer 04 · Interoperability Fabric',
-    subtitle: 'From Open Wire Protocols to Federated Trust',
+    subtitle: 'Discovery, Cross-Org Coordination & Pre-Contractual Negotiation',
     coreQuestion:
-      'How can autonomous agents built by different organizations, models, and substrates discover one another and coordinate seamlessly?',
+      'How can autonomous agents built by different organizations, models, and substrates discover one another, coordinate safely, and negotiate binding intent?',
     economicPrimitive: 'Zero-friction cross-org coordination',
     bindingBottleneck:
-      'Open wire specifications alone cannot prevent Sybil attacks, capability spoofing, prompt injection, or proprietary memory leakage during cross-organization collaboration.',
+      'Open wire protocols alone do not standardize Sybil-resistant discovery, privacy-scoped cross-organizational context sharing, or cryptographically signed pre-contractual negotiation.',
     editorialProse: [
-      "Wire protocols—MCP and A2A v1.0, both hosted under the Linux Foundation's Agentic AI Foundation—are rapidly becoming free public goods, just as TCP/IP and HTTP did.",
-      'With identity and authority anchored in Layer III, the unresolved frontier above the wire consists of privacy-preserving shared context (collaborating without leaking proprietary memory) and verifiable discovery and reputation registries resilient to Sybil attacks, capability spoofing, and prompt injection.',
+      "Open wire specifications—MCP and A2A v1.0, both hosted under the Linux Foundation's Agentic AI Foundation—are converging into commodity public infrastructure just as TCP/IP and HTTP did for the human web.",
+      'With identity and authority anchored in Layer III, the open frontier above the wire consists of verifiable capability discovery, privacy-scoped cross-organizational coordination, and structured A2A negotiation that produces cryptographically signed pre-contractual intent.',
     ],
-    subPillars: [
+    primitives: [
       {
-        label: 'Privacy-Preserving Shared Context',
+        id: 'agent-discovery',
+        index: '01',
+        title: 'Agent Discovery & Capability Search',
         description:
-          'Selective state disclosure enabling multi-organization agent collaboration without leaking proprietary institutional memory.',
+          'Verifiable capability registries, semantic search, and Sybil-resistant reputation graphs for locating qualified counterparty agents.',
       },
       {
-        label: 'Verifiable Discovery & Reputation Registries',
+        id: 'a2a-communication',
+        index: '02',
+        title: 'A2A Communication & Coordination',
         description:
-          'Federated capability directories hardened against Sybil attacks, spoofed credentials, and adversarial prompt injection.',
+          'Interoperable task handoffs, streaming state synchronization, and privacy-scoped shared context layered cleanly above open MCP and A2A wire protocols.',
+      },
+      {
+        id: 'a2a-negotiation',
+        index: '03',
+        title: 'A2A Negotiation & Signed Intent',
+        description:
+          'Structured multi-round pricing, SLA negotiation, and cryptographically signed pre-contractual offers ready for commercial settlement.',
       },
     ],
     citations: [
@@ -245,7 +339,7 @@ export const FIVE_CHALLENGES: readonly ChallengeSection[] = [
         date: 'Nov 2026',
         metric: 'MCP + A2A v1.0',
         detail:
-          "Both wire specifications converged under the Linux Foundation's Agentic AI Foundation, while shared memory and privacy signals remain unstandardized.",
+          "Both wire specifications converged under the Linux Foundation's Agentic AI Foundation, while shared memory, privacy signals, and discovery remain unstandardized.",
         url: 'https://eseospace.com/blog/ai-agent-protocols-compared/',
       },
     ],
@@ -257,32 +351,45 @@ export const FIVE_CHALLENGES: readonly ChallengeSection[] = [
     icon: 'scale',
     title: 'Agentic Commerce',
     shortTitle: 'Agentic Commerce',
-    tag: 'Layer 05 · Settlement & Exchange',
-    subtitle: 'Programmable Clearing for Probabilistic Work',
+    tag: 'Layer 05 · Settlement & Market Integrity',
+    subtitle: 'Clearing, Contract Execution, Dispute Enforcement & Market Fairness',
     coreQuestion:
-      'How can autonomous agents price services, establish contractual obligations, transfer money, and settle disputes reliably?',
-    economicPrimitive: 'Programmable clearing & settlement',
+      'How can autonomous agents execute enforceable contracts, clear token and fiat value, resolve disputes, and preserve fair, non-collusive markets?',
+    economicPrimitive: 'Programmable clearing & market integrity',
     bindingBottleneck:
-      'Complex probabilistic work (code verification, legal synthesis, procurement, specialist research) cannot clear reliably on simple deterministic API receipts.',
+      'Probabilistic digital work cannot clear on simple deterministic API receipts, and autonomous markets face acute risks of unverified fulfillment, dispute deadlocks, and algorithmic price collusion.',
     editorialProse: [
-      'Standardized retail checkout is deterministic and already being absorbed by incumbent rails via UCP, ACP, and AP2.',
-      "The deeper unsolved frontier is exchange for complex, probabilistic work (code verification, legal synthesis, procurement, specialist research), which cannot settle on a simple API receipt. Clearing requires verification-gated escrow, machine-auditable proof of completion tied back to Layer II's assurance traces, Layer III's cryptographic mandates, programmable micro-settlement, and structured dispute arbitration.",
+      'Deterministic retail checkout is already being absorbed by incumbent rails through emerging UCP, ACP, and AP2 standards. The deeper challenge is commercial clearing for complex, probabilistic work—where payment release must bind to verified completion rather than mere message delivery.',
+      'Layer V unifies heterogeneous token and fiat settlement with verification-gated contract execution, evidence-backed dispute enforcement, and systemic market-integrity safeguards against autonomous collusion and biased routing.',
     ],
-    subPillars: [
+    primitives: [
       {
-        label: 'Verification-Gated Escrow',
+        id: 'clearing-settlement',
+        index: '01',
+        title: 'Clearing & Settlement of Token and Money',
         description:
-          'Conditional capital release tied directly to machine-auditable proof of completion anchored in Layer II assurance traces.',
+          'Heterogeneous settlement across fiat payment rails and programmable token micro-payments with atomic escrow release.',
       },
       {
-        label: 'Programmable Micro-Settlement',
+        id: 'enforceable-contracts',
+        index: '02',
+        title: 'Executing Enforceable Contracts & Agreements',
         description:
-          'Continuous, mandate-scoped clearing linked to Layer III cryptographic authorization across multi-agent supply chains.',
+          'Verification-gated contract execution linking Layer IV signed intent to Layer II cryptographic proof of completion and Layer III principal mandates.',
       },
       {
-        label: 'Structured Dispute Arbitration',
+        id: 'dispute-resolution',
+        index: '03',
+        title: 'Dispute Resolution & Compliance Enforcement',
         description:
-          'Deterministic escalation paths and evidentiary adjudication when probabilistic deliverables diverge from contractual bounds.',
+          'Automated evidence-backed arbitration, human-specialist escalation for ambiguous failures, and enforceable chargeback or slashing remedies.',
+      },
+      {
+        id: 'fairness-market-integrity',
+        index: '04',
+        title: 'Fairness, Ethics & Market Integrity',
+        description:
+          'Anti-collusion monitoring against autonomous pricing cartels, transparent routing and ranking audits, and neutral algorithmic fairness guarantees.',
       },
     ],
     citations: [
@@ -308,8 +415,15 @@ export const FIVE_CHALLENGES: readonly ChallengeSection[] = [
 
 export const MANIFESTO_SYNTHESIS = {
   title: 'A Strict Five-Layer Dependency Hierarchy',
-  summary:
-    'You cannot clear autonomous commerce (Layer V) without federated cross-organizational coordination (Layer IV); you cannot open federated coordination without persistent identity and dynamic, revocable authority (Layer III); you cannot delegate real authority without verifiable governance, reliability, and assurance (Layer II); and you cannot run continuous assurance at scale without disciplined inference and OpEx economics for agent builders (Layer I). Solving all five layers is how intelligence graduates from a tool that merely generates into institutional infrastructure that can safely transact.',
+  leadSentence:
+    'You cannot clear autonomous commerce (Layer V) without federated cross-organizational coordination (Layer IV); you cannot open federated coordination without persistent identity and dynamic, revocable authority (Layer III); you cannot delegate real authority without verifiable governance, reliability, and assurance (Layer II); and you cannot run continuous assurance at scale without a Zero-Token Agent Builders Platform (Layer I).',
+  closingPrefix: 'Solving all five layers is how intelligence graduates from a tool that merely ',
+  closingItalicOne: 'generates',
+  closingMiddle: ' into institutional infrastructure that can safely ',
+  closingItalicTwo: 'transact',
+  closingSuffix: '.',
+  summaryPlain:
+    'You cannot clear autonomous commerce (Layer V) without federated cross-organizational coordination (Layer IV); you cannot open federated coordination without persistent identity and dynamic, revocable authority (Layer III); you cannot delegate real authority without verifiable governance, reliability, and assurance (Layer II); and you cannot run continuous assurance at scale without a Zero-Token Agent Builders Platform (Layer I). Solving all five layers is how intelligence graduates from a tool that merely *generates* into institutional infrastructure that can safely *transact*.',
 } as const;
 
 // Top-to-bottom visual display order for the bottom-up dependency stack (V -> IV -> III -> II -> I)
@@ -336,30 +450,44 @@ export function buildManifestoMarkdown(): string {
     lines.push(`- **Economic Primitive:** ${challenge.economicPrimitive}`);
     lines.push(`- **Binding Bottleneck:** ${challenge.bindingBottleneck}`);
     lines.push('');
+
     for (const para of challenge.editorialProse) {
       lines.push(para);
       lines.push('');
     }
+
     if (challenge.delegationChain) {
-      lines.push(`**Delegated Agency Chain:** ${challenge.delegationChain.join(' -> ')}`);
+      lines.push(`**Delegated Agency Chain:** ${challenge.delegationChain.join(' → ')}`);
       lines.push('');
     }
+
+    lines.push('**Architectural Primitives:**');
+    for (const primitive of challenge.primitives) {
+      lines.push(`${primitive.index}. **${primitive.title}:** ${primitive.description}`);
+      if (primitive.tiers) {
+        for (const tier of primitive.tiers) {
+          lines.push(`   - \`${tier.tier} · ${tier.label}\` (${tier.detail})`);
+        }
+      }
+    }
+    lines.push('');
+
     if (challenge.citations.length > 0) {
-      lines.push('**Primary Evidence & Citations:**');
+      lines.push('**Verified Citations:**');
       for (const cite of challenge.citations) {
-        lines.push(
-          `- **${cite.source} (${cite.date})** [${cite.metric}]: ${cite.detail} (${cite.url})`,
-        );
+        const label = cite.source.includes(cite.date) ? cite.source : `${cite.source} (${cite.date})`;
+        lines.push(`- **${label}** | \`${cite.metric}\` | ${cite.detail} | ${cite.url}`);
       }
       lines.push('');
     }
+
     lines.push('---');
     lines.push('');
   }
 
   lines.push(`## ${MANIFESTO_SYNTHESIS.title}`);
   lines.push('');
-  lines.push(MANIFESTO_SYNTHESIS.summary);
+  lines.push(MANIFESTO_SYNTHESIS.summaryPlain);
 
   return lines.join('\n');
 }

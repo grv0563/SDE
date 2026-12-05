@@ -216,7 +216,7 @@ export function TableOfContents({ containerRef, contentKey }: TableOfContentsPro
     <>
       {/* Mobile & Tablet Compact Collapsible Floating Bar (< lg) */}
       <div className="mb-8 lg:hidden">
-        <div className="rounded-xl border border-[#e5e5e0] bg-[#faf9f6] shadow-xs">
+        <div className="rounded-xl border border-hairline bg-canvas shadow-xs">
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -260,7 +260,7 @@ export function TableOfContents({ containerRef, contentKey }: TableOfContentsPro
       >
         <nav
           aria-label="Table of contents"
-          className="rounded-xl border border-[#e5e5e0] bg-[#faf9f6]/95 p-5 shadow-xs backdrop-blur-sm"
+          className="rounded-xl border border-hairline bg-canvas/95 p-5 shadow-xs backdrop-blur-sm"
         >
           {/* Header & Reading Progress */}
           <div className="flex items-center justify-between gap-2">

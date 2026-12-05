@@ -4,7 +4,7 @@ import { EXTERNAL_LINKS } from '../data/editorialContent';
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-hairline bg-surface">
+    <footer className="mt-24 border-t border-hairline bg-canvas">
       <div className="mx-auto max-w-[1380px] px-4 py-14 sm:px-6 lg:px-8">
         {/* Top Masthead Row */}
         <div className="mb-10 flex flex-col justify-between gap-4 border-b border-hairline pb-8 lg:flex-row lg:items-end">
@@ -24,7 +24,7 @@ export function Footer() {
             href={EXTERNAL_LINKS.reliabilityIndexUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 self-start rounded-md border border-[#e5e5e0] bg-canvas px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-lapis hover:text-lapis whitespace-nowrap shrink-0 lg:self-end"
+            className="inline-flex items-center gap-1.5 self-start rounded-md border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-lapis hover:text-lapis whitespace-nowrap shrink-0 lg:self-end"
           >
             <span>Empirical Benchmarks: {EXTERNAL_LINKS.reliabilityIndexLabel}</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-lapis" aria-hidden="true" />
