@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { AGENT_TAXONOMY_TIERS, AUTONOMOUS_VS_HYBRID } from '../../data/editorialContent';
 import type { PageId } from '../../types/discourse';
 import { Breadcrumbs } from '../Breadcrumbs';
+import { FiveChallengesManifesto } from '../thesis/FiveChallengesManifesto';
 
 interface SdeWhatPageProps {
   onNavigate: (page: PageId) => void;
@@ -258,6 +259,9 @@ export function SdeWhatPage({ onInspectConcept }: SdeWhatPageProps) {
             </div>
           ))}
         </div>
+
+        {/* Five Fundamental Challenges Editorial Manifesto */}
+        <FiveChallengesManifesto headingLevel="h2" />
 
         {/* Next Pillar Doorway */}
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4">

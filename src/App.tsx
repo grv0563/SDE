@@ -34,15 +34,17 @@ export function App() {
   const routerNavigate = useNavigate();
   const [selectedKeywordId, setSelectedKeywordId] = useState<string | null>(null);
 
-  // Synchronize document title & scroll to top on pathname change
+  // Synchronize document title & scroll to top on pathname change (preserve deep-linked hash anchors)
   useEffect(() => {
     const meta = getRouteMeta(location.pathname);
     document.title =
       meta.path === '/'
         ? meta.title
         : `${meta.title} — Self Driving Economy`;
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [location.pathname, location.hash]);
 
   const navigateLegacyPage = useCallback(
     (page: PageId) => {
